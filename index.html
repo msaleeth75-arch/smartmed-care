@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>SmartMed Care - Elderly Medicine Reminder & Management</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SmartMed Care" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-logo" aria-hidden="true">💊</div>
+      <div>
+        <h1 class="brand-title" data-i18n="appName">SmartMed Care</h1>
+        <p class="brand-tagline" data-i18n="appTagline">Elderly Medicine Reminder & Old-Age Home Caregiver System</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- 14-Language Selector -->
+      <div class="language-selector-wrap" title="Change Language">
+        <span aria-hidden="true">🌐</span>
+        <select class="language-select" aria-label="Select Language">
+          <option value="en">English</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ml">മലയാളം (Malayalam)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="ur">اردو (Urdu)</option>
+          <option value="ar">العربية (Arabic)</option>
+          <option value="bn">বাংলা (Bengali)</option>
+          <option value="mr">मराठी (Marathi)</option>
+          <option value="gu">ગુજરાતી (Gujarati)</option>
+          <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+          <option value="or">ଓଡ଼ିଆ (Odia)</option>
+          <option value="as">অসমীয়া (Assamese)</option>
+          <option value="fr">Français (French)</option>
+          <option value="es">Español (Spanish)</option>
+          <option value="de">Deutsch (German)</option>
+        </select>
+      </div>
+
+      <!-- Quick Demo Data Loader -->
+      <button class="btn btn-outline btn-sm" onclick="window.app.loadDemoData()" title="Pre-fill sample residents and medicine schedules">
+        <span aria-hidden="true">⚡</span>
+        <span data-i18n="demoData">Load Sample Demo Data</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Notification Banner (If permissions not granted) -->
+  <div id="notification-permission-banner" style="display: none; background: #fef3c7; border-bottom: 2px solid #d97706; padding: 10px 20px;">
+    <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 1.4rem;">🔔</span>
+        <span style="font-weight: 600; color: #92400e;" data-i18n="notificationsDenied">
+          Enable browser notifications to receive medicine alarms on your phone & smartwatch.
+        </span>
+      </div>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-warning btn-sm" onclick="window.notifications.requestPermission()">
+          <span data-i18n="enableNotifications">Enable Notifications</span>
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="window.app.closeModal('notification-permission-banner')">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="app-nav" aria-label="Main Navigation">
+    <a href="#" class="nav-link active" data-view="dashboard">
+      <span>📅</span>
+      <span data-i18n="dashboard">Today's Schedule</span>
+    </a>
+    <a href="#" class="nav-link" data-view="residents">
+      <span>👥</span>
+      <span data-i18n="residents">Residents</span>
+    </a>
+    <a href="#" class="nav-link" data-view="schedules">
+      <span>📋</span>
+      <span data-i18n="schedules">Medicine Schedules</span>
+    </a>
+    <a href="#" class="nav-link" data-view="history">
+      <span>📊</span>
+      <span data-i18n="history">Adherence History</span>
+    </a>
+    <a href="#" class="nav-link" data-view="devices">
+      <span>⌚</span>
+      <span data-i18n="devices">Device Connections</span>
+    </a>
+    <a href="#" class="nav-link" data-view="settings">
+      <span>⚙️</span>
+      <span data-i18n="settings">Settings</span>
+    </a>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="main-content">
+
+    <!-- VIEW 1: TODAY'S SCHEDULE (DASHBOARD) -->
+    <section id="view-dashboard" class="view-section active-view">
+      <!-- Urgent Overdue Banner (Shown if overdue doses exist) -->
+      <div id="overdue-alert-banner" class="urgent-banner" style="display: none;">
+        <span style="font-size: 1.8rem;">🚨</span>
+        <span id="overdue-banner-msg">Attention Needed: Overdue Medicines!</span>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-total">
+          <div class="kpi-icon">💊</div>
+          <div>
+            <div id="stat-total-today" class="kpi-val">0</div>
+            <div class="kpi-title" data-i18n="todayDoses">Today's Doses</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-taken">
+          <div class="kpi-icon">✅</div>
+          <div>
+            <div id="stat-taken-today" class="kpi-val">0</div>
+            <div class="kpi-title" data-i18n="takenCount">Taken</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-upcoming">
+          <div class="kpi-icon">⏳</div>
+          <div>
+            <div id="stat-upcoming-today" class="kpi-val">0</div>
+            <div class="kpi-title" data-i18n="upcomingCount">Upcoming</div>
+          </div>
+        </div>
+        <div class="kpi-card kpi-overdue">
+          <div class="kpi-icon">⚠️</div>
+          <div>
+            <div id="stat-overdue-today" class="kpi-val">0</div>
+            <div class="kpi-title" data-i18n="statusOverdue">Overdue</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Controls -->
+      <div class="filter-search-bar">
+        <div class="search-input-box">
+          <input type="text" id="search-medicine-input" class="form-control" placeholder="Search resident or medicine..." data-i18n-placeholder="searchPlaceholder" />
+        </div>
+        <div class="filter-select-box">
+          <select id="filter-resident-select" class="form-control" aria-label="Filter by resident">
+            <option value="all" data-i18n="filterAll">All Residents</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="window.app.openScheduleModal()">
+            + <span data-i18n="addSchedule">Add Schedule</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Today's Dose Cards List -->
+      <div id="today-doses-container" class="doses-list-container">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: RESIDENTS MANAGEMENT -->
+    <section id="view-residents" class="view-section">
+      <div class="view-header">
+        <div class="view-title-group">
+          <h2 data-i18n="residents">Residents</h2>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-primary" onclick="window.app.openResidentModal()">
+            + <span data-i18n="addResident">Add Resident</span>
+          </button>
+        </div>
+      </div>
+      <div id="residents-list-container" class="cards-grid">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </section>
+
+    <!-- VIEW 3: MEDICINE SCHEDULES -->
+    <section id="view-schedules" class="view-section">
+      <div class="view-header">
+        <div class="view-title-group">
+          <h2 data-i18n="schedules">Medicine Schedules</h2>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-primary" onclick="window.app.openScheduleModal()">
+            + <span data-i18n="addSchedule">Add Medicine Schedule</span>
+          </button>
+        </div>
+      </div>
+      <div id="schedules-list-container" class="cards-grid">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </section>
+
+    <!-- VIEW 4: ADHERENCE HISTORY & AUDIT LOG -->
+    <section id="view-history" class="view-section">
+      <div class="view-header">
+        <div class="view-title-group">
+          <h2 data-i18n="history">Adherence History</h2>
+        </div>
+      </div>
+      <div id="adherence-stats-container" class="kpi-grid" style="margin-bottom: 20px;">
+        <!-- Stats populated dynamically -->
+      </div>
+      <div id="history-list-container">
+        <!-- Rendered by JavaScript -->
+      </div>
+    </section>
+
+    <!-- VIEW 5: DEVICE CONNECTIONS & SMARTWATCHES -->
+    <section id="view-devices" class="view-section">
+      <div class="view-header">
+        <div class="view-title-group">
+          <h2 data-i18n="devices">Device Connections</h2>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-success" onclick="window.notifications.sendTestNotification()">
+            🔔 <span data-i18n="testNotification">Send Test Alert to Phone & Watch</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Smartphone / PWA Install Card -->
+      <div class="guide-card" style="margin-top: 0; margin-bottom: 20px; border-left: 5px solid var(--primary);">
+        <h3 data-i18n="pwaInstallTitle">Install SmartMed Care App (PWA)</h3>
+        <p data-i18n="pwaInstallDesc" style="margin-bottom: 12px; color: var(--slate-700);">
+          Install this website as a standalone App on your phone, tablet, or nursing home PC for quick 1-tap access.
+        </p>
+        <div style="background: var(--slate-50); padding: 12px; border-radius: var(--radius-sm); font-size: 0.95rem; margin-bottom: 14px;">
+          <strong>📱 iPhone (iOS Safari):</strong> Tap the <em>Share icon</em> (square with up arrow) &rarr; tap <em>"Add to Home Screen"</em>.<br />
+          <strong>🤖 Android (Chrome):</strong> Tap the <em>3-dots menu</em> &rarr; tap <em>"Install App"</em> or <em>"Add to Home screen"</em>.
+        </div>
+      </div>
+
+      <!-- Registered Devices List -->
+      <h3 style="margin-bottom: 12px; font-size: 1.25rem;" data-i18n="connectedDevices">Registered Devices</h3>
+      <div id="connected-devices-list">
+        <!-- Rendered by JavaScript -->
+      </div>
+
+      <!-- Smartwatch Guide Card -->
+      <div class="guide-card">
+        <h3 data-i18n="watchGuideTitle">Smartwatch Connection Guide (Noise Icon 2, Apple Watch, Wear OS)</h3>
+        <p data-i18n="watchIntro" style="margin-bottom: 18px; color: var(--slate-700);">
+          SmartMed Care delivers alerts to your wrist using standard smartphone notification forwarding. When an alarm triggers on the caregiver's smartphone, it is automatically forwarded to the connected smartwatch.
+        </p>
+
+        <div class="guide-step-item">
+          <strong>⌚ Noise Icon 2 Setup Guide:</strong>
+          <p data-i18n="noiseIconGuide">
+            1. Open NoiseFit app on the paired phone.<br />
+            2. Tap Device &rarr; Notifications & Alerts.<br />
+            3. Enable alerts for your Web Browser (Chrome/Edge).<br />
+            4. Ensure Bluetooth remains connected.
+          </p>
+        </div>
+
+        <div class="guide-step-item">
+          <strong>⌚ Apple Watch Setup Guide:</strong>
+          <p data-i18n="appleWatchGuide">
+            1. Open Watch app on iPhone.<br />
+            2. Tap Notifications.<br />
+            3. Scroll down to 'Mirror iPhone Alerts From' and ensure Safari/Chrome notifications are turned ON.
+          </p>
+        </div>
+
+        <div class="guide-step-item">
+          <strong>⌚ Wear OS / Samsung Galaxy Watch:</strong>
+          <p data-i18n="wearOsGuide">
+            1. Open Galaxy Wearable or Wear OS app.<br />
+            2. Go to Watch Settings &rarr; Notifications &rarr; App Notifications &rarr; Enable your web browser.
+          </p>
+        </div>
+
+        <div style="background: var(--primary-light); padding: 14px; border-radius: var(--radius-sm); margin-top: 16px;">
+          <strong>💡 Optional Future Hardware (ESP32 Smart Pillbox):</strong>
+          <p style="font-size: 0.95rem; margin-top: 4px; color: var(--primary-dark);">
+            SmartMed Care includes a Firebase Realtime Database schema ready to connect to an ESP32 microcontroller with a physical buzzer, LED indicator, and pill dispenser if hardware is deployed in the old-age home.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: SETTINGS -->
+    <section id="view-settings" class="view-section">
+      <div class="view-header">
+        <div class="view-title-group">
+          <h2 data-i18n="settings">Settings</h2>
+        </div>
+      </div>
+
+      <!-- Voice Reminders & Customization Section -->
+      <div class="guide-card" style="margin-top: 0; margin-bottom: 20px; border-left: 5px solid #10b981;">
+        <h3 data-i18n="voiceReminders">Voice Medicine Reminders</h3>
+        <p style="color: var(--slate-700); margin-bottom: 14px; font-size: 0.95rem;">
+          When an alarm triggers, SmartMed Care will automatically speak your name and medicine details aloud in your chosen language.
+        </p>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="setting-user-name" data-i18n="userName">User / Patient Name</label>
+          <input type="text" id="setting-user-name" class="form-control" style="max-width: 380px;" placeholder="e.g., Allan, Ramesh" data-i18n-placeholder="userNamePlaceholder" />
+          <small style="color: var(--slate-600); margin-top: 4px; display: block;">
+            The voice alarm will address this person by name (e.g. <em>"Allan, it's time to take your medicine..."</em>).
+          </small>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="toggle-control" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <input type="checkbox" id="setting-voice-enabled" checked style="width: 22px; height: 22px; cursor: pointer;" />
+            <strong data-i18n="voiceRemindersEnable">Speak Reminders Aloud Automatically</strong>
+          </label>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="setting-voice-volume" data-i18n="voiceVolume">Voice Reminder Volume</label>
+            <input type="range" id="setting-voice-volume" min="0" max="1" step="0.1" value="1.0" style="margin-top: 10px;" />
+          </div>
+
+          <div class="form-group">
+            <label for="setting-voice-rate" data-i18n="voiceSpeed">Voice Speed</label>
+            <select id="setting-voice-rate" class="form-control">
+              <option value="0.8">Gentle / Slower (Best for elderly)</option>
+              <option value="0.92" selected>Normal</option>
+              <option value="1.05">Brisk</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Detected Device Voice Status -->
+        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); padding: 12px; border-radius: var(--radius-sm); margin-top: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <strong data-i18n="voiceDeviceStatus">Device Voice Status:</strong>
+              <span id="voice-detected-badge" class="status-badge badge-active">Detecting speech voices...</span>
+            </div>
+            <div id="voice-installed-count" style="font-size: 0.85rem; color: var(--slate-600);"></div>
+          </div>
+          <div id="voice-fallback-alert" style="display: none; margin-top: 8px; color: #b45309; font-size: 0.9rem;">
+            ⚠️ <span data-i18n="voiceUnavailableNotice">Voice for this language is not installed on this device. Displaying reminder as text.</span>
+          </div>
+        </div>
+
+        <!-- Voice Test Button -->
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
+          <button id="btn-test-voice" class="btn btn-primary" onclick="window.app.testVoiceReminder()">
+            🗣️ <span data-i18n="testVoice">Test Voice Reminder</span>
+          </button>
+          <span id="voice-test-feedback" style="font-weight: 600; font-size: 0.95rem;"></span>
+        </div>
+      </div>
+
+      <div class="guide-card" style="margin-top: 0; margin-bottom: 20px;">
+        <h3 data-i18n="soundSettings">Alarm Sound & Volume</h3>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="setting-sound-type" data-i18n="soundSettings">Alarm Ringtone</label>
+            <select id="setting-sound-type" class="form-control">
+              <option value="soundChime" data-i18n="soundChime">Gentle Chime</option>
+              <option value="soundBell" data-i18n="soundBell">Calm Temple Bell</option>
+              <option value="soundBeep" data-i18n="soundBeep">Standard Hospital Beep</option>
+              <option value="soundUrgent" data-i18n="soundUrgent">High Priority Pulse</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="setting-volume">Alarm Volume</label>
+            <input type="range" id="setting-volume" min="0" max="1" step="0.1" value="0.8" style="margin-top: 10px;" />
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+          <button id="btn-test-sound" class="btn btn-outline">
+            🔊 <span data-i18n="testSound">Test Alarm Audio</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Snooze Settings -->
+      <div class="guide-card" style="margin-bottom: 20px;">
+        <h3 data-i18n="snoozeDuration">Snooze Duration</h3>
+        <div class="form-group" style="max-width: 320px;">
+          <select id="setting-snooze-duration" class="form-control">
+            <option value="5" data-i18n="mins5">5 Minutes</option>
+            <option value="10" selected data-i18n="mins10">10 Minutes</option>
+            <option value="15" data-i18n="mins15">15 Minutes</option>
+            <option value="30" data-i18n="mins30">30 Minutes</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Accessibility Font Sizing -->
+      <div class="guide-card" style="margin-bottom: 20px;">
+        <h3 data-i18n="accessibilityMode">Elderly Text Size / Accessibility</h3>
+        <div class="form-group" style="max-width: 320px;">
+          <select id="setting-font-size" class="form-control">
+            <option value="normal" data-i18n="fontSizeNormal">Normal (Standard)</option>
+            <option value="large" data-i18n="fontSizeLarge">Large (Elderly Friendly)</option>
+            <option value="xlarge" data-i18n="fontSizeXLarge">Extra Large (High Contrast)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Firebase Cloud Sync Card -->
+      <div class="guide-card" style="margin-bottom: 20px;">
+        <h3 data-i18n="firebaseTitle">Firebase Cloud Sync (Optional)</h3>
+        <p data-i18n="firebaseDesc" style="color: var(--slate-700); margin-bottom: 12px;">
+          By default, data is stored securely in your browser. Configure Firebase to sync schedules in real-time across multiple caregivers' phones.
+        </p>
+        <div style="margin-bottom: 12px;">
+          <span id="firebase-status-badge" class="status-badge badge-neutral">Operating in Local Offline Mode</span>
+        </div>
+        <button class="btn btn-outline" onclick="window.app.openModal('firebase-modal')">
+          ☁️ <span data-i18n="firebaseSetupBtn">Configure Firebase Credentials</span>
+        </button>
+      </div>
+
+      <!-- Technical Disclaimer -->
+      <div class="guide-card" style="border-left: 5px solid var(--warning);">
+        <h3 data-i18n="disclaimerTitle">Technical Notice on Browser Alarms</h3>
+        <p data-i18n="disclaimerText" style="color: var(--slate-700);">
+          Websites run alarms when the tab is open. Due to browser battery-saving limits, alarms may not play loud audio if the device screen is fully locked. Keep the tab open on caregiver desk tablets or install the PWA for best reliability.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. FULLSCREEN ALARM MODAL -->
+  <div id="alarm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="alarm-modal-heading">
+    <div class="alarm-modal-box">
+      <div class="alarm-icon-bell">⏰</div>
+      <h2 id="alarm-modal-heading" class="alarm-title" data-i18n="alarmRingingTitle">MEDICINE REMINDER ALARM</h2>
+
+      <div class="alarm-resident-box">
+        <div style="font-size: 0.95rem; color: var(--slate-600);" data-i18n="alarmFor">Reminder for Resident:</div>
+        <div id="alarm-resident-name" class="alarm-resident-name">Ramesh Patil</div>
+        <span id="alarm-resident-room" class="resident-badge-room">Room 104-A</span>
+      </div>
+
+      <div id="alarm-medicine-name" class="alarm-med-name">Metformin Hydrochloride</div>
+      <div id="alarm-dosage" class="alarm-dosage">500 mg (1 tablet)</div>
+      <div>
+        <span id="alarm-instructions" class="alarm-instructions-text">After Meals</span>
+      </div>
+      <div style="margin-top: 4px; color: var(--slate-600); font-weight: 600;">
+        <span data-i18n="timeToTake">Scheduled Time:</span> <span id="alarm-scheduled-time">08:30</span>
+      </div>
+
+      <!-- Spoken Voice Message Box -->
+      <div id="alarm-voice-box" class="alarm-voice-box">
+        <div class="voice-box-header">
+          <span>🗣️ <strong data-i18n="voiceSpokenText">Spoken Message</strong></span>
+          <button type="button" class="btn btn-outline btn-sm btn-replay-voice" onclick="window.app.replayAlarmVoice()" title="Replay voice reminder">
+            🔁
+          </button>
+        </div>
+        <p id="alarm-voice-spoken-text" class="alarm-voice-text"></p>
+        <div id="alarm-voice-fallback-notice" class="voice-fallback-badge" style="display: none;"></div>
+      </div>
+
+      <div class="alarm-action-buttons">
+        <button class="btn btn-alarm-take" onclick="window.app.alarmActionTaken()">
+          ✅ <span data-i18n="taken">TAKEN</span>
+        </button>
+        <button class="btn btn-alarm-snooze" onclick="window.app.alarmActionRemind5Mins()">
+          ⏳ <span data-i18n="remindIn5Mins">Remind me in 5 minutes</span>
+        </button>
+        <button class="btn btn-alarm-dismiss" onclick="window.app.alarmActionDismiss()">
+          ✕ <span data-i18n="dismiss">DISMISS</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. RESIDENT MODAL -->
+  <div id="resident-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="resident-modal-title" data-i18n="addResident">Add Resident</h3>
+        <button class="modal-close-btn" onclick="window.app.closeModal('resident-modal')">&times;</button>
+      </div>
+      <form id="resident-form">
+        <input type="hidden" id="input-resident-id" />
+
+        <div class="form-group">
+          <label for="input-resident-name" data-i18n="residentName">Resident Name</label>
+          <input type="text" id="input-resident-name" class="form-control" required placeholder="e.g., Ramesh Patil" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-resident-room" data-i18n="roomNumber">Room / Bed Number</label>
+            <input type="text" id="input-resident-room" class="form-control" placeholder="e.g., Room 104-A" />
+          </div>
+          <div class="form-group">
+            <label for="input-resident-age" data-i18n="age">Age</label>
+            <input type="number" id="input-resident-age" class="form-control" placeholder="e.g., 76" min="1" max="130" />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-resident-gender" data-i18n="gender">Gender</label>
+            <select id="input-resident-gender" class="form-control">
+              <option value="male" data-i18n="male">Male</option>
+              <option value="female" data-i18n="female">Female</option>
+              <option value="other" data-i18n="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="input-resident-emergency" data-i18n="emergencyContact">Emergency Contact</label>
+            <input type="text" id="input-resident-emergency" class="form-control" placeholder="+91 98450 12345 (Family)" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="input-resident-notes" data-i18n="notes">Special Medical Notes / Allergies</label>
+          <textarea id="input-resident-notes" class="form-control" rows="2" placeholder="e.g., Diabetic, Penicillin allergy"></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+          <button type="button" class="btn btn-outline" onclick="window.app.closeModal('resident-modal')" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. SCHEDULE MODAL -->
+  <div id="schedule-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="schedule-modal-title" data-i18n="addSchedule">Add Medicine Schedule</h3>
+        <button class="modal-close-btn" onclick="window.app.closeModal('schedule-modal')">&times;</button>
+      </div>
+      <form id="schedule-form">
+        <input type="hidden" id="input-sched-id" />
+
+        <div class="form-group">
+          <label for="input-sched-resident" data-i18n="residentName">Resident</label>
+          <select id="input-sched-resident" class="form-control" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="input-sched-medicine" data-i18n="medicineName">Medicine Name</label>
+          <input type="text" id="input-sched-medicine" class="form-control" required placeholder="e.g., Metformin" data-i18n-placeholder="medicinePlaceholder" />
+        </div>
+
+        <div class="form-group">
+          <label for="input-sched-dosage" data-i18n="dosage">Dosage</label>
+          <input type="text" id="input-sched-dosage" class="form-control" required placeholder="e.g., 500mg, 1 tablet, 5ml" data-i18n-placeholder="dosagePlaceholder" />
+        </div>
+
+        <div class="form-group">
+          <label for="input-sched-instructions" data-i18n="instructions">Instructions</label>
+          <select id="input-sched-instructions" class="form-control">
+            <option value="instAfterFood" data-i18n="instAfterFood">After Meals</option>
+            <option value="instBeforeFood" data-i18n="instBeforeFood">Before Meals</option>
+            <option value="instWithFood" data-i18n="instWithFood">With Meals</option>
+            <option value="instWarmWater" data-i18n="instWarmWater">With Warm Water</option>
+            <option value="instBedtime" data-i18n="instBedtime">At Bedtime</option>
+            <option value="instEmptyStomach" data-i18n="instEmptyStomach">On Empty Stomach</option>
+            <option value="instCustom" data-i18n="instCustom">Custom Instructions</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="input-sched-custom-inst" class="form-control" placeholder="Custom note (e.g., crush before serving)" />
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="reminderTimes">Reminder Times (Multiple per day)</label>
+          <div id="sched-times-list"></div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="window.app.addTimeInputRow('12:00')" style="margin-top: 6px;">
+            + <span data-i18n="addTime">+ Add Reminder Time</span>
+          </button>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-sched-start-date" data-i18n="startDate">Start Date</label>
+            <input type="date" id="input-sched-start-date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="input-sched-end-date" data-i18n="endDate">End Date</label>
+            <input type="date" id="input-sched-end-date" class="form-control" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label data-i18n="daysOfWeek">Repeat Days</label>
+          <div class="days-checkboxes">
+            <label class="day-chip-label"><input type="checkbox" name="sched_days" value="all" checked /> <span data-i18n="allDays">Every Day</span></label>
+            <label class="day-chip-label"><input type="checkbox" name="sched_days" value="mon" /> <span data-i18n="mon">Mon</span></label>
+            <label class="day-chip-label"><input type="checkbox" name="sched_days" value="tue" /> <span data-i18n="tue">Tue</span></label>
+            <label class="day-chip-label"><input type="checkbox" name="sched_days" value="wed" /> <span data-i18n="wed">Wed</span></label>
+            <label class="day-chip-label"><input type="checkbox" name="sched_days" value="thu" /> <span data-i18n="thu">Thu</span></label>
+            <label class="day-chip-label"><input type="checkbox" name="sched_days" value="fri" /> <span data-i18n="fri">Fri</span></label>
+            <label class="day-chip-label"><input type="checkbox" name="sched_days" value="sat" /> <span data-i18n="sat">Sat</span></label>
+            <label class="day-chip-label"><input type="checkbox" name="sched_days" value="sun" /> <span data-i18n="sun">Sun</span></label>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+          <button type="button" class="btn btn-outline" onclick="window.app.closeModal('schedule-modal')" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. FIREBASE CONFIG MODAL -->
+  <div id="firebase-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="firebaseTitle">Firebase Cloud Sync Configuration</h3>
+        <button class="modal-close-btn" onclick="window.app.closeModal('firebase-modal')">&times;</button>
+      </div>
+      <div>
+        <p style="font-size: 0.95rem; color: var(--slate-700); margin-bottom: 12px;">
+          Enter your facility's unique ID and paste your Firebase Web App configuration object to sync schedules across caregivers.
+        </p>
+
+        <div class="form-group">
+          <label for="fb-facility-id" data-i18n="facilityId">Facility ID (Data Isolation)</label>
+          <input type="text" id="fb-facility-id" class="form-control" value="facility_mangalore_01" placeholder="e.g. shanti_dham_care_01" />
+          <small style="color: var(--slate-600);">Ensures your old-age home's data is completely isolated from other facilities.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="fb-json-config">Firebase Configuration JSON</label>
+          <textarea id="fb-json-config" class="form-control" rows="6" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+          <button type="button" class="btn btn-outline" onclick="window.app.closeModal('firebase-modal')" data-i18n="cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="saveFirebaseSettings()">Save Configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Scripts -->
+  <script src="./js/i18n.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/voice.js"></script>
+  <script src="./js/notifications.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/firebase-config.js"></script>
+  <script src="./js/app.js"></script>
+
+  <script>
+    // Service Worker Registration for PWA & Push Notifications
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SmartMed PWA ServiceWorker registered with scope:', reg.scope))
+          .catch(err => console.log('ServiceWorker registration error:', err));
+      });
+    }
+
+    function saveFirebaseSettings() {
+      const facilityId = document.getElementById('fb-facility-id').value;
+      const jsonStr = document.getElementById('fb-json-config').value.trim();
+
+      if (jsonStr) {
+        try {
+          const config = JSON.parse(jsonStr);
+          window.firebaseService.saveConfig(config, facilityId);
+          alert('Firebase configuration saved! Initializing cloud sync...');
+          window.firebaseService.initialize();
+        } catch (e) {
+          alert('Invalid JSON format. Please verify your Firebase configuration JSON.');
+          return;
+        }
+      } else {
+        window.firebaseService.saveConfig(null, facilityId);
+        alert('Operating in local offline storage mode.');
+      }
+
+      window.app.closeModal('firebase-modal');
+      window.app.renderSettingsView();
+    }
+  </script>
+</body>
+</html>

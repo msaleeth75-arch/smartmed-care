@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for secure multi-tenant isolation
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Verify caregiver belongs to the requested facility
+    function isCaregiverOfFacility(facilityId) {
+      return isAuthenticated() && 
+             (request.auth.token.facilityId == facilityId || 
+              request.auth.uid == facilityId);
+    }
+
+    // Facilities Collection (Tenant Isolation)
+    // Structure: /facilities/{facilityId}/...
+    match /facilities/{facilityId} {
+      // Only authorized caregivers belonging to this facility can read/write
+      allow read, write: if isCaregiverOfFacility(facilityId);
+
+      // Residents Subcollection
+      match /residents/{residentId} {
+        allow read, write: if isCaregiverOfFacility(facilityId);
+      }
+
+      // Medicine Schedules Subcollection
+      match /schedules/{scheduleId} {
+        allow read, write: if isCaregiverOfFacility(facilityId);
+      }
+
+      // Adherence Logs & History Subcollection
+      match /history/{logId} {
+        allow read, create: if isCaregiverOfFacility(facilityId);
+        // Do not allow retroactive modification of compliance audit history
+        allow update, delete: if false;
+      }
+
+      // Device Preferences Subcollection
+      match /devices/{deviceId} {
+        allow read, write: if isCaregiverOfFacility(facilityId);
+      }
+    }
+
+    // Deny all other access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
