@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="en" dir="ltr" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>SmartMed Care - Elderly Medicine Reminder & Management</title>
+  <title>SmartMed Care - AI Medicine Reminder & Caregiver Platform</title>
 
   <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#0284c7" />
@@ -30,7 +30,7 @@
     </div>
 
     <div class="header-controls">
-      <!-- 14-Language Selector -->
+      <!-- Language Selector -->
       <div class="language-selector-wrap" title="Change Language">
         <span aria-hidden="true">🌐</span>
         <select class="language-select" aria-label="Select Language">
@@ -54,30 +54,53 @@
         </select>
       </div>
 
+      <!-- Dark / Light Theme Toggle -->
+      <button id="btn-theme-toggle" class="btn btn-outline btn-sm" type="button" onclick="window.app.toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
+
+      <!-- Admin Announcements Bell -->
+      <button id="btn-announcements" class="btn btn-outline btn-sm" type="button" onclick="window.app.openModal('announcements-modal')" style="display: none;" title="System Announcements">
+        📢 <span id="announcements-count" class="pill-count">0</span>
+      </button>
+
       <!-- Quick Demo Data Loader -->
-      <button class="btn btn-outline btn-sm" onclick="window.app.loadDemoData()" title="Pre-fill sample residents and medicine schedules">
+      <button class="btn btn-outline btn-sm hide-xs" type="button" onclick="window.app.loadDemoData()" title="Pre-fill sample residents and medicine schedules">
         <span aria-hidden="true">⚡</span>
         <span data-i18n="demoData">Load Sample Demo Data</span>
+      </button>
+
+      <!-- Account Pill -->
+      <button id="header-user-pill" class="btn btn-primary btn-sm" type="button" onclick="window.app.openAuthModal('login')">
+        👤 <span data-i18n="signInBtn">Sign In</span>
       </button>
     </div>
   </header>
 
+  <!-- Optional Private Account Welcome Strip (Non-blocking) -->
+  <div id="auth-welcome-strip" class="auth-welcome-strip" style="display: none;">
+    <div class="auth-strip-inner">
+      <span data-i18n="guestBannerText">Sign in to sync your private medicine dashboard across devices, or continue in Guest mode.</span>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="window.app.openAuthModal('login')" data-i18n="signInBtn">Sign In</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.app.openAuthModal('register')" data-i18n="registerBtn">Create Account</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.authManager.enterGuestMode()" data-i18n="continueGuest">Continue as Guest</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Notification Banner (If permissions not granted) -->
-  <div id="notification-permission-banner" style="display: none; background: #fef3c7; border-bottom: 2px solid #d97706; padding: 10px 20px;">
-    <div style="max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+  <div id="notification-permission-banner" class="notif-perm-banner" style="display: none;">
+    <div class="notif-perm-inner">
       <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="font-size: 1.4rem;">🔔</span>
-        <span style="font-weight: 600; color: #92400e;" data-i18n="notificationsDenied">
-          Enable browser notifications to receive medicine alarms on your phone & smartwatch.
+        <span style="font-size: 1.35rem;">🔔</span>
+        <span style="font-weight: 600;" data-i18n="notificationsDenied">
+          Enable browser notifications to receive medicine alarms on your phone &amp; smartwatch.
         </span>
       </div>
       <div style="display: flex; gap: 8px;">
-        <button class="btn btn-warning btn-sm" onclick="window.notifications.requestPermission()">
+        <button class="btn btn-warning btn-sm" type="button" onclick="window.notifications.requestPermission()">
           <span data-i18n="enableNotifications">Enable Notifications</span>
         </button>
-        <button class="btn btn-outline btn-sm" onclick="window.app.closeModal('notification-permission-banner')">
-          ✕
-        </button>
+        <button class="btn btn-outline btn-sm" type="button" onclick="document.getElementById('notification-permission-banner').style.display='none'">✕</button>
       </div>
     </div>
   </div>
@@ -96,9 +119,17 @@
       <span>📋</span>
       <span data-i18n="schedules">Medicine Schedules</span>
     </a>
+    <a href="#" class="nav-link" data-view="ai">
+      <span>🤖</span>
+      <span data-i18n="aiAssistant">AI Assistant</span>
+    </a>
     <a href="#" class="nav-link" data-view="history">
       <span>📊</span>
       <span data-i18n="history">Adherence History</span>
+    </a>
+    <a href="#" class="nav-link" data-view="care">
+      <span>🧩</span>
+      <span data-i18n="careModules">Care Modules</span>
     </a>
     <a href="#" class="nav-link" data-view="devices">
       <span>⌚</span>
@@ -113,48 +144,71 @@
   <!-- Main Container -->
   <main class="main-content">
 
-    <!-- VIEW 1: TODAY'S SCHEDULE (DASHBOARD) -->
+    <!-- VIEW 1: TODAY'S SCHEDULE (SMART DASHBOARD) -->
     <section id="view-dashboard" class="view-section active-view">
-      <!-- Urgent Overdue Banner (Shown if overdue doses exist) -->
+      <!-- Urgent Overdue Banner -->
       <div id="overdue-alert-banner" class="urgent-banner" style="display: none;">
         <span style="font-size: 1.8rem;">🚨</span>
         <span id="overdue-banner-msg">Attention Needed: Overdue Medicines!</span>
       </div>
 
+      <!-- 3D-Inspired Hero Row: Next Reminder Countdown & Adherence Ring -->
+      <div class="hero-widgets-grid">
+        <div class="hero-card-3d glass-card countdown-hero">
+          <div class="hero-card-label" data-i18n="nextReminderLabel">Next Reminder Countdown</div>
+          <div id="next-reminder-countdown" class="countdown-clock">--:--:--</div>
+          <div id="next-reminder-detail" class="countdown-sub" data-i18n="noUpcomingToday">No remaining pending doses today</div>
+        </div>
+
+        <div class="hero-card-3d glass-card adherence-hero">
+          <div class="adherence-ring-wrap">
+            <svg viewBox="0 0 64 64" class="adherence-ring-svg">
+              <circle cx="32" cy="32" r="26" class="ring-bg"></circle>
+              <circle cx="32" cy="32" r="26" id="adherence-ring-progress" class="ring-fg"></circle>
+            </svg>
+            <span id="stat-adherence-pct" class="ring-pct">100%</span>
+          </div>
+          <div>
+            <div class="hero-card-label" data-i18n="dailyAdherence">Daily Adherence</div>
+            <div class="countdown-sub">Live completion ratio across scheduled doses</div>
+          </div>
+        </div>
+      </div>
+
       <!-- KPI Summary Cards -->
       <div class="kpi-grid">
-        <div class="kpi-card kpi-total">
+        <div class="kpi-card glass-card kpi-total">
           <div class="kpi-icon">💊</div>
           <div>
             <div id="stat-total-today" class="kpi-val">0</div>
             <div class="kpi-title" data-i18n="todayDoses">Today's Doses</div>
           </div>
         </div>
-        <div class="kpi-card kpi-taken">
+        <div class="kpi-card glass-card kpi-taken">
           <div class="kpi-icon">✅</div>
           <div>
             <div id="stat-taken-today" class="kpi-val">0</div>
             <div class="kpi-title" data-i18n="takenCount">Taken</div>
           </div>
         </div>
-        <div class="kpi-card kpi-upcoming">
+        <div class="kpi-card glass-card kpi-upcoming">
           <div class="kpi-icon">⏳</div>
           <div>
             <div id="stat-upcoming-today" class="kpi-val">0</div>
             <div class="kpi-title" data-i18n="upcomingCount">Upcoming</div>
           </div>
         </div>
-        <div class="kpi-card kpi-overdue">
+        <div class="kpi-card glass-card kpi-overdue">
           <div class="kpi-icon">⚠️</div>
           <div>
             <div id="stat-overdue-today" class="kpi-val">0</div>
-            <div class="kpi-title" data-i18n="statusOverdue">Overdue</div>
+            <div class="kpi-title" data-i18n="statusOverdue">Overdue / Missed</div>
           </div>
         </div>
       </div>
 
       <!-- Filter & Search Controls -->
-      <div class="filter-search-bar">
+      <div class="filter-search-bar glass-card">
         <div class="search-input-box">
           <input type="text" id="search-medicine-input" class="form-control" placeholder="Search resident or medicine..." data-i18n-placeholder="searchPlaceholder" />
         </div>
@@ -163,17 +217,21 @@
             <option value="all" data-i18n="filterAll">All Residents</option>
           </select>
         </div>
+        <div class="status-chips-group">
+          <button type="button" class="btn btn-sm btn-outline status-filter-chip active" data-status="all">All</button>
+          <button type="button" class="btn btn-sm btn-outline status-filter-chip" data-status="pending" data-i18n="filterPending">Pending</button>
+          <button type="button" class="btn btn-sm btn-outline status-filter-chip" data-status="taken" data-i18n="filterTaken">Taken</button>
+          <button type="button" class="btn btn-sm btn-outline status-filter-chip" data-status="missed" data-i18n="filterMissed">Missed</button>
+        </div>
         <div>
-          <button class="btn btn-primary" onclick="window.app.openScheduleModal()">
+          <button class="btn btn-primary" type="button" onclick="window.app.openScheduleModal()">
             + <span data-i18n="addSchedule">Add Schedule</span>
           </button>
         </div>
       </div>
 
       <!-- Today's Dose Cards List -->
-      <div id="today-doses-container" class="doses-list-container">
-        <!-- Rendered by JavaScript -->
-      </div>
+      <div id="today-doses-container" class="doses-list-container"></div>
     </section>
 
     <!-- VIEW 2: RESIDENTS MANAGEMENT -->
@@ -183,14 +241,12 @@
           <h2 data-i18n="residents">Residents</h2>
         </div>
         <div class="view-actions">
-          <button class="btn btn-primary" onclick="window.app.openResidentModal()">
+          <button class="btn btn-primary" type="button" onclick="window.app.openResidentModal()">
             + <span data-i18n="addResident">Add Resident</span>
           </button>
         </div>
       </div>
-      <div id="residents-list-container" class="cards-grid">
-        <!-- Rendered by JavaScript -->
-      </div>
+      <div id="residents-list-container" class="cards-grid"></div>
     </section>
 
     <!-- VIEW 3: MEDICINE SCHEDULES -->
@@ -200,106 +256,107 @@
           <h2 data-i18n="schedules">Medicine Schedules</h2>
         </div>
         <div class="view-actions">
-          <button class="btn btn-primary" onclick="window.app.openScheduleModal()">
+          <button class="btn btn-primary" type="button" onclick="window.app.openScheduleModal()">
             + <span data-i18n="addSchedule">Add Medicine Schedule</span>
           </button>
         </div>
       </div>
-      <div id="schedules-list-container" class="cards-grid">
-        <!-- Rendered by JavaScript -->
-      </div>
+      <div id="schedules-list-container" class="cards-grid"></div>
     </section>
 
-    <!-- VIEW 4: ADHERENCE HISTORY & AUDIT LOG -->
+    <!-- VIEW 4: AI ASSISTANT (LAZY-LOADED) -->
+    <section id="view-ai" class="view-section">
+      <div class="view-header">
+        <div class="view-title-group">
+          <h2 data-i18n="aiAssistant">AI Medicine &amp; Routine Assistant</h2>
+        </div>
+      </div>
+      <div id="ai-assistant-container"></div>
+    </section>
+
+    <!-- VIEW 5: ADHERENCE HISTORY & WEEKLY/MONTHLY REPORTS -->
     <section id="view-history" class="view-section">
       <div class="view-header">
         <div class="view-title-group">
-          <h2 data-i18n="history">Adherence History</h2>
+          <h2 data-i18n="history">Adherence History &amp; Reports</h2>
         </div>
       </div>
-      <div id="adherence-stats-container" class="kpi-grid" style="margin-bottom: 20px;">
-        <!-- Stats populated dynamically -->
-      </div>
-      <div id="history-list-container">
-        <!-- Rendered by JavaScript -->
-      </div>
+      <div id="adherence-stats-container"></div>
+      <div id="history-list-container"></div>
     </section>
 
-    <!-- VIEW 5: DEVICE CONNECTIONS & SMARTWATCHES -->
+    <!-- VIEW 6: MODULAR CARE EXTENSIONS (LAZY-LOADED) -->
+    <section id="view-care" class="view-section">
+      <div class="view-header">
+        <div class="view-title-group">
+          <h2 data-i18n="careModules">Modular Care Extensions</h2>
+        </div>
+      </div>
+      <div id="care-modules-container"></div>
+    </section>
+
+    <!-- VIEW 7: DEVICE CONNECTIONS & SMARTWATCHES -->
     <section id="view-devices" class="view-section">
       <div class="view-header">
         <div class="view-title-group">
           <h2 data-i18n="devices">Device Connections</h2>
         </div>
         <div class="view-actions">
-          <button class="btn btn-success" onclick="window.notifications.sendTestNotification()">
-            🔔 <span data-i18n="testNotification">Send Test Alert to Phone & Watch</span>
+          <button class="btn btn-success" type="button" onclick="window.notifications.sendTestNotification()">
+            🔔 <span data-i18n="testNotification">Send Test Alert to Phone &amp; Watch</span>
           </button>
         </div>
       </div>
 
-      <!-- Smartphone / PWA Install Card -->
-      <div class="guide-card" style="margin-top: 0; margin-bottom: 20px; border-left: 5px solid var(--primary);">
-        <h3 data-i18n="pwaInstallTitle">Install SmartMed Care App (PWA)</h3>
-        <p data-i18n="pwaInstallDesc" style="margin-bottom: 12px; color: var(--slate-700);">
-          Install this website as a standalone App on your phone, tablet, or nursing home PC for quick 1-tap access.
+      <!-- Live Browser & Push Capability Probe -->
+      <div class="guide-card glass-card" style="margin-top: 0; margin-bottom: 18px;">
+        <h3>📡 Live Device &amp; Notification API Status</h3>
+        <p class="muted-text" style="margin-bottom: 12px;">
+          Real-time capability check for this browser. Smartwatches receive alerts only through smartphone companion notification forwarding—browsers cannot read direct watch Bluetooth battery/pairing without a native app.
         </p>
-        <div style="background: var(--slate-50); padding: 12px; border-radius: var(--radius-sm); font-size: 0.95rem; margin-bottom: 14px;">
-          <strong>📱 iPhone (iOS Safari):</strong> Tap the <em>Share icon</em> (square with up arrow) &rarr; tap <em>"Add to Home Screen"</em>.<br />
-          <strong>🤖 Android (Chrome):</strong> Tap the <em>3-dots menu</em> &rarr; tap <em>"Install App"</em> or <em>"Add to Home screen"</em>.
-        </div>
+        <div id="device-capabilities-matrix" class="caps-grid"></div>
       </div>
 
-      <!-- Registered Devices List -->
-      <h3 style="margin-bottom: 12px; font-size: 1.25rem;" data-i18n="connectedDevices">Registered Devices</h3>
-      <div id="connected-devices-list">
-        <!-- Rendered by JavaScript -->
+      <!-- Register Companion Watch or Caregiver Phone -->
+      <div class="guide-card glass-card" style="margin-top: 0; margin-bottom: 18px;">
+        <h3>➕ Register Smartphone or Smartwatch Profile</h3>
+        <form id="add-device-form" class="inline-row-form">
+          <input type="text" id="new-device-name" class="form-control" placeholder="e.g., Caregiver Noise ColorFit / Apple Watch" required />
+          <select id="new-device-category" class="form-control">
+            <option value="noise">Noise Smartwatch (NoiseFit Forwarding)</option>
+            <option value="apple_watch">Apple Watch (iPhone Mirroring)</option>
+            <option value="wear_os">Android / Wear OS / Galaxy Watch</option>
+            <option value="smartphone">Caregiver Smartphone / Tablet</option>
+          </select>
+          <button type="submit" class="btn btn-primary btn-sm">Add Device</button>
+        </form>
       </div>
 
-      <!-- Smartwatch Guide Card -->
-      <div class="guide-card">
-        <h3 data-i18n="watchGuideTitle">Smartwatch Connection Guide (Noise Icon 2, Apple Watch, Wear OS)</h3>
-        <p data-i18n="watchIntro" style="margin-bottom: 18px; color: var(--slate-700);">
-          SmartMed Care delivers alerts to your wrist using standard smartphone notification forwarding. When an alarm triggers on the caregiver's smartphone, it is automatically forwarded to the connected smartwatch.
+      <h3 style="margin-bottom: 12px; font-size: 1.2rem;" data-i18n="connectedDevices">Registered Devices</h3>
+      <div id="connected-devices-list"></div>
+
+      <!-- PWA & Smartwatch Guide Card -->
+      <div class="guide-card glass-card">
+        <h3 data-i18n="watchGuideTitle">Smartwatch Connection Guide (Noise, Apple Watch, Wear OS)</h3>
+        <p data-i18n="watchIntro" style="margin-bottom: 16px;" class="muted-text">
+          SmartMed Care delivers alerts to your wrist using standard smartphone notification forwarding.
         </p>
-
         <div class="guide-step-item">
-          <strong>⌚ Noise Icon 2 Setup Guide:</strong>
-          <p data-i18n="noiseIconGuide">
-            1. Open NoiseFit app on the paired phone.<br />
-            2. Tap Device &rarr; Notifications & Alerts.<br />
-            3. Enable alerts for your Web Browser (Chrome/Edge).<br />
-            4. Ensure Bluetooth remains connected.
-          </p>
+          <strong>⌚ Noise Smartwatches (NoiseFit App):</strong>
+          <p data-i18n="noiseIconGuide">1. Open NoiseFit app on paired phone. 2. Tap Device → Notifications &amp; Alerts. 3. Enable alerts for your Web Browser (Chrome/Edge). 4. Keep Bluetooth enabled.</p>
         </div>
-
         <div class="guide-step-item">
-          <strong>⌚ Apple Watch Setup Guide:</strong>
-          <p data-i18n="appleWatchGuide">
-            1. Open Watch app on iPhone.<br />
-            2. Tap Notifications.<br />
-            3. Scroll down to 'Mirror iPhone Alerts From' and ensure Safari/Chrome notifications are turned ON.
-          </p>
+          <strong>⌚ Apple Watch (iPhone + iOS 16.4+ PWA):</strong>
+          <p data-i18n="appleWatchGuide">1. Add SmartMed Care to iPhone Home Screen (Share → Add to Home Screen) to enable Web Push on iOS. 2. Open Watch app → Notifications → Mirror iPhone Alerts.</p>
         </div>
-
         <div class="guide-step-item">
-          <strong>⌚ Wear OS / Samsung Galaxy Watch:</strong>
-          <p data-i18n="wearOsGuide">
-            1. Open Galaxy Wearable or Wear OS app.<br />
-            2. Go to Watch Settings &rarr; Notifications &rarr; App Notifications &rarr; Enable your web browser.
-          </p>
-        </div>
-
-        <div style="background: var(--primary-light); padding: 14px; border-radius: var(--radius-sm); margin-top: 16px;">
-          <strong>💡 Optional Future Hardware (ESP32 Smart Pillbox):</strong>
-          <p style="font-size: 0.95rem; margin-top: 4px; color: var(--primary-dark);">
-            SmartMed Care includes a Firebase Realtime Database schema ready to connect to an ESP32 microcontroller with a physical buzzer, LED indicator, and pill dispenser if hardware is deployed in the old-age home.
-          </p>
+          <strong>⌚ Android Smartwatches / Wear OS:</strong>
+          <p data-i18n="wearOsGuide">1. Open Wear OS / Galaxy Wearable app. 2. Watch Settings → Notifications → Enable Chrome/Edge browser notifications.</p>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 6: SETTINGS -->
+    <!-- VIEW 8: SETTINGS, PROFILE, BACKUP & ISSUE REPORT -->
     <section id="view-settings" class="view-section">
       <div class="view-header">
         <div class="view-title-group">
@@ -307,73 +364,91 @@
         </div>
       </div>
 
-      <!-- Voice Reminders & Customization Section -->
-      <div class="guide-card" style="margin-top: 0; margin-bottom: 20px; border-left: 5px solid #10b981;">
-        <h3 data-i18n="voiceReminders">Voice Medicine Reminders</h3>
-        <p style="color: var(--slate-700); margin-bottom: 14px; font-size: 0.95rem;">
-          When an alarm triggers, SmartMed Care will automatically speak your name and medicine details aloud in your chosen language.
-        </p>
-
-        <div class="form-group" style="margin-bottom: 16px;">
-          <label for="setting-user-name" data-i18n="userName">User / Patient Name</label>
-          <input type="text" id="setting-user-name" class="form-control" style="max-width: 380px;" placeholder="e.g., Allan, Ramesh" data-i18n-placeholder="userNamePlaceholder" />
-          <small style="color: var(--slate-600); margin-top: 4px; display: block;">
-            The voice alarm will address this person by name (e.g. <em>"Allan, it's time to take your medicine..."</em>).
-          </small>
-        </div>
-
-        <div class="form-group" style="margin-bottom: 16px;">
-          <label class="toggle-control" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
-            <input type="checkbox" id="setting-voice-enabled" checked style="width: 22px; height: 22px; cursor: pointer;" />
-            <strong data-i18n="voiceRemindersEnable">Speak Reminders Aloud Automatically</strong>
-          </label>
-        </div>
-
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="setting-voice-volume" data-i18n="voiceVolume">Voice Reminder Volume</label>
-            <input type="range" id="setting-voice-volume" min="0" max="1" step="0.1" value="1.0" style="margin-top: 10px;" />
-          </div>
-
-          <div class="form-group">
-            <label for="setting-voice-rate" data-i18n="voiceSpeed">Voice Speed</label>
-            <select id="setting-voice-rate" class="form-control">
-              <option value="0.8">Gentle / Slower (Best for elderly)</option>
-              <option value="0.92" selected>Normal</option>
-              <option value="1.05">Brisk</option>
-            </select>
+      <!-- Profile & Account Security -->
+      <div class="guide-card glass-card" style="margin-top: 0; margin-bottom: 20px; border-left: 5px solid var(--primary);">
+        <div class="card-flex-head">
+          <h3 data-i18n="profileAccount">Profile &amp; Account Security</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btn-import-legacy-data" class="btn btn-outline btn-sm" style="display:none;" onclick="window.storageManager.importLegacyDataToCurrentUser(); window.app.renderCurrentView(); window.smartUtils.showToast('Imported local guest records into your account.', 'success');">
+              📥 Import Guest Data
+            </button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="window.authManager.logout()" data-i18n="signOutBtn">Sign Out</button>
           </div>
         </div>
+        <div id="account-profile-summary" style="margin: 10px 0 14px;"></div>
 
-        <!-- Detected Device Voice Status -->
-        <div style="background: var(--slate-50); border: 1px solid var(--slate-200); padding: 12px; border-radius: var(--radius-sm); margin-top: 14px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div>
-              <strong data-i18n="voiceDeviceStatus">Device Voice Status:</strong>
-              <span id="voice-detected-badge" class="status-badge badge-active">Detecting speech voices...</span>
+        <div class="ai-grid">
+          <form id="profile-update-form">
+            <div class="form-group">
+              <label for="profile-display-name">Account Display Name</label>
+              <input type="text" id="profile-display-name" class="form-control" placeholder="Your Name" required />
             </div>
-            <div id="voice-installed-count" style="font-size: 0.85rem; color: var(--slate-600);"></div>
-          </div>
-          <div id="voice-fallback-alert" style="display: none; margin-top: 8px; color: #b45309; font-size: 0.9rem;">
-            ⚠️ <span data-i18n="voiceUnavailableNotice">Voice for this language is not installed on this device. Displaying reminder as text.</span>
-          </div>
-        </div>
+            <button type="submit" class="btn btn-primary btn-sm">Update Name</button>
+          </form>
 
-        <!-- Voice Test Button -->
-        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
-          <button id="btn-test-voice" class="btn btn-primary" onclick="window.app.testVoiceReminder()">
-            🗣️ <span data-i18n="testVoice">Test Voice Reminder</span>
-          </button>
-          <span id="voice-test-feedback" style="font-weight: 600; font-size: 0.95rem;"></span>
+          <form id="profile-password-form">
+            <div class="form-group">
+              <label for="pw-current">Current Password</label>
+              <input type="password" id="pw-current" class="form-control" autocomplete="current-password" />
+            </div>
+            <div class="form-group">
+              <label for="pw-new">New Password (min 8 chars)</label>
+              <input type="password" id="pw-new" class="form-control" minlength="8" required autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn btn-outline btn-sm">Change Password</button>
+          </form>
         </div>
       </div>
 
-      <div class="guide-card" style="margin-top: 0; margin-bottom: 20px;">
-        <h3 data-i18n="soundSettings">Alarm Sound & Volume</h3>
-
+      <!-- Voice Reminders & Customization Section -->
+      <div class="guide-card glass-card" style="margin-top: 0; margin-bottom: 20px; border-left: 5px solid #10b981;">
+        <h3 data-i18n="voiceReminders">Voice Medicine Reminders</h3>
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label for="setting-user-name" data-i18n="userName">User / Patient Name</label>
+          <input type="text" id="setting-user-name" class="form-control" style="max-width: 380px;" placeholder="e.g., Allan, Ramesh" data-i18n-placeholder="userNamePlaceholder" />
+        </div>
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label class="toggle-control" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+            <input type="checkbox" id="setting-voice-enabled" checked style="width: 20px; height: 20px;" />
+            <strong data-i18n="voiceRemindersEnable">Speak Reminders Aloud Automatically</strong>
+          </label>
+        </div>
         <div class="form-row-2">
           <div class="form-group">
-            <label for="setting-sound-type" data-i18n="soundSettings">Alarm Ringtone</label>
+            <label for="setting-voice-volume" data-i18n="voiceVolume">Voice Reminder Volume</label>
+            <input type="range" id="setting-voice-volume" min="0" max="1" step="0.1" value="1.0" />
+          </div>
+          <div class="form-group">
+            <label for="setting-voice-rate" data-i18n="voiceSpeed">Voice Speed</label>
+            <select id="setting-voice-rate" class="form-control">
+              <option value="0.8">Gentle / Slower (0.8x)</option>
+              <option value="0.92" selected>Normal (0.92x)</option>
+              <option value="1.05">Brisk (1.05x)</option>
+            </select>
+          </div>
+        </div>
+        <div class="voice-status-box">
+          <strong data-i18n="voiceDeviceStatus">Device Voice Status:</strong>
+          <span id="voice-detected-badge" class="status-badge badge-active">Detecting speech voices...</span>
+          <span id="voice-installed-count" class="muted-text" style="margin-left: 8px;"></span>
+          <div id="voice-fallback-alert" style="display: none; margin-top: 6px; color: var(--warning-dark); font-size: 0.9rem;">
+            ⚠️ <span data-i18n="voiceUnavailableNotice">Voice for this language is not installed on this device. Displaying reminder as text.</span>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px;">
+          <button id="btn-test-voice" class="btn btn-primary btn-sm" type="button" onclick="window.app.testVoiceReminder()">
+            🗣️ <span data-i18n="testVoice">Test Voice Reminder</span>
+          </button>
+          <span id="voice-test-feedback" style="font-weight: 600; font-size: 0.92rem;"></span>
+        </div>
+      </div>
+
+      <!-- Alarm Audio, Theme, Snooze & Font Size -->
+      <div class="guide-card glass-card" style="margin-top: 0; margin-bottom: 20px;">
+        <h3 data-i18n="soundSettings">Alarm Sound, Theme &amp; Accessibility</h3>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="setting-sound-type">Alarm Ringtone</label>
             <select id="setting-sound-type" class="form-control">
               <option value="soundChime" data-i18n="soundChime">Gentle Chime</option>
               <option value="soundBell" data-i18n="soundBell">Calm Temple Bell</option>
@@ -381,63 +456,100 @@
               <option value="soundUrgent" data-i18n="soundUrgent">High Priority Pulse</option>
             </select>
           </div>
-
           <div class="form-group">
             <label for="setting-volume">Alarm Volume</label>
-            <input type="range" id="setting-volume" min="0" max="1" step="0.1" value="0.8" style="margin-top: 10px;" />
+            <input type="range" id="setting-volume" min="0" max="1" step="0.1" value="0.8" />
+          </div>
+          <div class="form-group">
+            <label for="setting-snooze-duration" data-i18n="snoozeDuration">Snooze Duration</label>
+            <select id="setting-snooze-duration" class="form-control">
+              <option value="5" data-i18n="mins5">5 Minutes</option>
+              <option value="10" selected data-i18n="mins10">10 Minutes</option>
+              <option value="15" data-i18n="mins15">15 Minutes</option>
+              <option value="30" data-i18n="mins30">30 Minutes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="setting-font-size" data-i18n="accessibilityMode">Text Size</label>
+            <select id="setting-font-size" class="form-control">
+              <option value="normal" data-i18n="fontSizeNormal">Normal (Standard)</option>
+              <option value="large" data-i18n="fontSizeLarge">Large (Elderly Friendly)</option>
+              <option value="xlarge" data-i18n="fontSizeXLarge">Extra Large (High Contrast)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="setting-theme-mode" data-i18n="themeMode">Appearance Theme</label>
+            <select id="setting-theme-mode" class="form-control">
+              <option value="light" data-i18n="themeLight">Light Mode</option>
+              <option value="dark" data-i18n="themeDark">Dark Mode</option>
+            </select>
+          </div>
+        </div>
+        <button id="btn-test-sound" class="btn btn-outline btn-sm" type="button">🔊 <span data-i18n="testSound">Test Alarm Audio</span></button>
+      </div>
+
+      <!-- Database Backup & Export + Firebase Cloud Sync -->
+      <div class="ai-grid" style="margin-bottom: 20px;">
+        <div class="guide-card glass-card" style="margin-top: 0;">
+          <h3 data-i18n="backupExportTitle">Database Backup &amp; Export</h3>
+          <p class="muted-text" style="margin-bottom: 12px;">Download a full JSON backup of residents, schedules, history, and appointments, or restore from a saved file.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadSmartMedBackup()">💾 Download Backup JSON</button>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              📂 Restore JSON
+              <input type="file" id="backup-restore-input" accept="application/json" style="display:none;" />
+            </label>
           </div>
         </div>
 
-        <div style="display: flex; gap: 10px; margin-top: 10px;">
-          <button id="btn-test-sound" class="btn btn-outline">
-            🔊 <span data-i18n="testSound">Test Alarm Audio</span>
+        <div class="guide-card glass-card" style="margin-top: 0;">
+          <h3 data-i18n="firebaseTitle">Firebase Cloud Sync (Optional)</h3>
+          <p data-i18n="firebaseDesc" class="muted-text" style="margin-bottom: 10px;">
+            Configure Firebase to enable multi-device cloud sync, Google Sign-In, email password reset, and server-side Admin Console.
+          </p>
+          <div style="margin-bottom: 10px;">
+            <span id="firebase-status-badge" class="status-badge badge-neutral">Operating in Local Offline Mode</span>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" onclick="window.app.openModal('firebase-modal')">
+            ☁️ <span data-i18n="firebaseSetupBtn">Configure Firebase Credentials</span>
           </button>
         </div>
       </div>
 
-      <!-- Snooze Settings -->
-      <div class="guide-card" style="margin-bottom: 20px;">
-        <h3 data-i18n="snoozeDuration">Snooze Duration</h3>
-        <div class="form-group" style="max-width: 320px;">
-          <select id="setting-snooze-duration" class="form-control">
-            <option value="5" data-i18n="mins5">5 Minutes</option>
-            <option value="10" selected data-i18n="mins10">10 Minutes</option>
-            <option value="15" data-i18n="mins15">15 Minutes</option>
-            <option value="30" data-i18n="mins30">30 Minutes</option>
-          </select>
-        </div>
+      <!-- Report an Issue to Admin -->
+      <div class="guide-card glass-card" style="margin-top: 0; margin-bottom: 20px;">
+        <h3 data-i18n="reportIssueTitle">Report an Issue to Admin</h3>
+        <form id="report-issue-form">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="issue-subject">Subject</label>
+              <input type="text" id="issue-subject" class="form-control" required placeholder="Brief summary of the issue" />
+            </div>
+            <div class="form-group">
+              <label for="issue-category">Category</label>
+              <select id="issue-category" class="form-control">
+                <option value="bug">Bug / Error</option>
+                <option value="alarm">Alarm / Notification</option>
+                <option value="language">Translation / Language</option>
+                <option value="feature">Feature Request</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="issue-description">Description</label>
+            <textarea id="issue-description" class="form-control" rows="2" required placeholder="Describe what happened (avoid sharing sensitive medical details)"></textarea>
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm">📩 Submit Issue Report</button>
+        </form>
       </div>
 
-      <!-- Accessibility Font Sizing -->
-      <div class="guide-card" style="margin-bottom: 20px;">
-        <h3 data-i18n="accessibilityMode">Elderly Text Size / Accessibility</h3>
-        <div class="form-group" style="max-width: 320px;">
-          <select id="setting-font-size" class="form-control">
-            <option value="normal" data-i18n="fontSizeNormal">Normal (Standard)</option>
-            <option value="large" data-i18n="fontSizeLarge">Large (Elderly Friendly)</option>
-            <option value="xlarge" data-i18n="fontSizeXLarge">Extra Large (High Contrast)</option>
-          </select>
+      <!-- Technical Disclaimer & Admin Link -->
+      <div class="guide-card glass-card" style="border-left: 5px solid var(--warning);">
+        <div class="card-flex-head">
+          <h3 data-i18n="disclaimerTitle">Technical Notice on Browser Alarms</h3>
+          <a href="./admin.html" class="btn btn-outline btn-sm">🛡️ <span data-i18n="adminPortalLink">Admin Portal</span></a>
         </div>
-      </div>
-
-      <!-- Firebase Cloud Sync Card -->
-      <div class="guide-card" style="margin-bottom: 20px;">
-        <h3 data-i18n="firebaseTitle">Firebase Cloud Sync (Optional)</h3>
-        <p data-i18n="firebaseDesc" style="color: var(--slate-700); margin-bottom: 12px;">
-          By default, data is stored securely in your browser. Configure Firebase to sync schedules in real-time across multiple caregivers' phones.
-        </p>
-        <div style="margin-bottom: 12px;">
-          <span id="firebase-status-badge" class="status-badge badge-neutral">Operating in Local Offline Mode</span>
-        </div>
-        <button class="btn btn-outline" onclick="window.app.openModal('firebase-modal')">
-          ☁️ <span data-i18n="firebaseSetupBtn">Configure Firebase Credentials</span>
-        </button>
-      </div>
-
-      <!-- Technical Disclaimer -->
-      <div class="guide-card" style="border-left: 5px solid var(--warning);">
-        <h3 data-i18n="disclaimerTitle">Technical Notice on Browser Alarms</h3>
-        <p data-i18n="disclaimerText" style="color: var(--slate-700);">
+        <p data-i18n="disclaimerText" class="muted-text">
           Websites run alarms when the tab is open. Due to browser battery-saving limits, alarms may not play loud audio if the device screen is fully locked. Keep the tab open on caregiver desk tablets or install the PWA for best reliability.
         </p>
       </div>
@@ -452,44 +564,29 @@
     <div class="alarm-modal-box">
       <div class="alarm-icon-bell">⏰</div>
       <h2 id="alarm-modal-heading" class="alarm-title" data-i18n="alarmRingingTitle">MEDICINE REMINDER ALARM</h2>
-
       <div class="alarm-resident-box">
-        <div style="font-size: 0.95rem; color: var(--slate-600);" data-i18n="alarmFor">Reminder for Resident:</div>
+        <div style="font-size: 0.95rem;" class="muted-text" data-i18n="alarmFor">Reminder for Resident:</div>
         <div id="alarm-resident-name" class="alarm-resident-name">Ramesh Patil</div>
         <span id="alarm-resident-room" class="resident-badge-room">Room 104-A</span>
       </div>
-
       <div id="alarm-medicine-name" class="alarm-med-name">Metformin Hydrochloride</div>
       <div id="alarm-dosage" class="alarm-dosage">500 mg (1 tablet)</div>
-      <div>
-        <span id="alarm-instructions" class="alarm-instructions-text">After Meals</span>
-      </div>
-      <div style="margin-top: 4px; color: var(--slate-600); font-weight: 600;">
+      <div><span id="alarm-instructions" class="alarm-instructions-text">After Meals</span></div>
+      <div style="margin-top: 4px; font-weight: 600;" class="muted-text">
         <span data-i18n="timeToTake">Scheduled Time:</span> <span id="alarm-scheduled-time">08:30</span>
       </div>
-
-      <!-- Spoken Voice Message Box -->
       <div id="alarm-voice-box" class="alarm-voice-box">
         <div class="voice-box-header">
           <span>🗣️ <strong data-i18n="voiceSpokenText">Spoken Message</strong></span>
-          <button type="button" class="btn btn-outline btn-sm btn-replay-voice" onclick="window.app.replayAlarmVoice()" title="Replay voice reminder">
-            🔁
-          </button>
+          <button type="button" class="btn btn-outline btn-sm btn-replay-voice" onclick="window.app.replayAlarmVoice()" title="Replay voice reminder">🔁</button>
         </div>
         <p id="alarm-voice-spoken-text" class="alarm-voice-text"></p>
         <div id="alarm-voice-fallback-notice" class="voice-fallback-badge" style="display: none;"></div>
       </div>
-
       <div class="alarm-action-buttons">
-        <button class="btn btn-alarm-take" onclick="window.app.alarmActionTaken()">
-          ✅ <span data-i18n="taken">TAKEN</span>
-        </button>
-        <button class="btn btn-alarm-snooze" onclick="window.app.alarmActionRemind5Mins()">
-          ⏳ <span data-i18n="remindIn5Mins">Remind me in 5 minutes</span>
-        </button>
-        <button class="btn btn-alarm-dismiss" onclick="window.app.alarmActionDismiss()">
-          ✕ <span data-i18n="dismiss">DISMISS</span>
-        </button>
+        <button class="btn btn-alarm-take" type="button" onclick="window.app.alarmActionTaken()">✅ <span data-i18n="taken">TAKEN</span></button>
+        <button class="btn btn-alarm-snooze" type="button" onclick="window.app.alarmActionRemind5Mins()">⏳ <span data-i18n="remindIn5Mins">Remind me in 5 minutes</span></button>
+        <button class="btn btn-alarm-dismiss" type="button" onclick="window.app.alarmActionDismiss()">✕ <span data-i18n="dismiss">DISMISS</span></button>
       </div>
     </div>
   </div>
@@ -499,16 +596,14 @@
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="resident-modal-title" data-i18n="addResident">Add Resident</h3>
-        <button class="modal-close-btn" onclick="window.app.closeModal('resident-modal')">&times;</button>
+        <button class="modal-close-btn" type="button" onclick="window.app.closeModal('resident-modal')">&times;</button>
       </div>
       <form id="resident-form">
         <input type="hidden" id="input-resident-id" />
-
         <div class="form-group">
           <label for="input-resident-name" data-i18n="residentName">Resident Name</label>
           <input type="text" id="input-resident-name" class="form-control" required placeholder="e.g., Ramesh Patil" />
         </div>
-
         <div class="form-row-2">
           <div class="form-group">
             <label for="input-resident-room" data-i18n="roomNumber">Room / Bed Number</label>
@@ -519,7 +614,6 @@
             <input type="number" id="input-resident-age" class="form-control" placeholder="e.g., 76" min="1" max="130" />
           </div>
         </div>
-
         <div class="form-row-2">
           <div class="form-group">
             <label for="input-resident-gender" data-i18n="gender">Gender</label>
@@ -534,12 +628,10 @@
             <input type="text" id="input-resident-emergency" class="form-control" placeholder="+91 98450 12345 (Family)" />
           </div>
         </div>
-
         <div class="form-group">
           <label for="input-resident-notes" data-i18n="notes">Special Medical Notes / Allergies</label>
           <textarea id="input-resident-notes" class="form-control" rows="2" placeholder="e.g., Diabetic, Penicillin allergy"></textarea>
         </div>
-
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
           <button type="button" class="btn btn-outline" onclick="window.app.closeModal('resident-modal')" data-i18n="cancel">Cancel</button>
           <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
@@ -553,26 +645,22 @@
     <div class="modal-box">
       <div class="modal-header">
         <h3 id="schedule-modal-title" data-i18n="addSchedule">Add Medicine Schedule</h3>
-        <button class="modal-close-btn" onclick="window.app.closeModal('schedule-modal')">&times;</button>
+        <button class="modal-close-btn" type="button" onclick="window.app.closeModal('schedule-modal')">&times;</button>
       </div>
       <form id="schedule-form">
         <input type="hidden" id="input-sched-id" />
-
         <div class="form-group">
           <label for="input-sched-resident" data-i18n="residentName">Resident</label>
           <select id="input-sched-resident" class="form-control" required></select>
         </div>
-
         <div class="form-group">
           <label for="input-sched-medicine" data-i18n="medicineName">Medicine Name</label>
           <input type="text" id="input-sched-medicine" class="form-control" required placeholder="e.g., Metformin" data-i18n-placeholder="medicinePlaceholder" />
         </div>
-
         <div class="form-group">
           <label for="input-sched-dosage" data-i18n="dosage">Dosage</label>
           <input type="text" id="input-sched-dosage" class="form-control" required placeholder="e.g., 500mg, 1 tablet, 5ml" data-i18n-placeholder="dosagePlaceholder" />
         </div>
-
         <div class="form-group">
           <label for="input-sched-instructions" data-i18n="instructions">Instructions</label>
           <select id="input-sched-instructions" class="form-control">
@@ -585,19 +673,16 @@
             <option value="instCustom" data-i18n="instCustom">Custom Instructions</option>
           </select>
         </div>
-
         <div class="form-group">
           <input type="text" id="input-sched-custom-inst" class="form-control" placeholder="Custom note (e.g., crush before serving)" />
         </div>
-
         <div class="form-group">
           <label data-i18n="reminderTimes">Reminder Times (Multiple per day)</label>
           <div id="sched-times-list"></div>
           <button type="button" class="btn btn-outline btn-sm" onclick="window.app.addTimeInputRow('12:00')" style="margin-top: 6px;">
-            + <span data-i18n="addTime">+ Add Reminder Time</span>
+            + <span data-i18n="addTime">Add Reminder Time</span>
           </button>
         </div>
-
         <div class="form-row-2">
           <div class="form-group">
             <label for="input-sched-start-date" data-i18n="startDate">Start Date</label>
@@ -608,7 +693,16 @@
             <input type="date" id="input-sched-end-date" class="form-control" />
           </div>
         </div>
-
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="input-sched-stock">Stock Count (Optional)</label>
+            <input type="number" id="input-sched-stock" class="form-control" min="0" placeholder="e.g., 30 tablets" />
+          </div>
+          <div class="form-group">
+            <label for="input-sched-expiry">Expiry Date (Optional)</label>
+            <input type="date" id="input-sched-expiry" class="form-control" />
+          </div>
+        </div>
         <div class="form-group">
           <label data-i18n="daysOfWeek">Repeat Days</label>
           <div class="days-checkboxes">
@@ -622,7 +716,6 @@
             <label class="day-chip-label"><input type="checkbox" name="sched_days" value="sun" /> <span data-i18n="sun">Sun</span></label>
           </div>
         </div>
-
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
           <button type="button" class="btn btn-outline" onclick="window.app.closeModal('schedule-modal')" data-i18n="cancel">Cancel</button>
           <button type="submit" class="btn btn-primary" data-i18n="save">Save</button>
@@ -631,36 +724,104 @@
     </div>
   </div>
 
-  <!-- 4. FIREBASE CONFIG MODAL -->
+  <!-- 4. AUTHENTICATION MODAL (LOGIN / REGISTER / GOOGLE / RESET) -->
+  <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width: 460px;">
+      <div class="modal-header">
+        <h3>🔐 SmartMed Care Account</h3>
+        <button class="modal-close-btn" type="button" onclick="window.app.closeModal('auth-modal')">&times;</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="btn btn-sm auth-tab-btn active" data-auth-tab="login" onclick="window.app.switchAuthTab('login')">Sign In</button>
+        <button type="button" class="btn btn-sm auth-tab-btn" data-auth-tab="register" onclick="window.app.switchAuthTab('register')">Register</button>
+        <button type="button" class="btn btn-sm auth-tab-btn" data-auth-tab="reset" onclick="window.app.switchAuthTab('reset')">Forgot Password</button>
+      </div>
+
+      <div id="auth-modal-error" class="auth-error-box" style="display: none;"></div>
+
+      <!-- LOGIN PANE -->
+      <div id="auth-pane-login" class="auth-pane">
+        <form id="auth-login-form">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input type="email" id="login-email" class="form-control" required autocomplete="email" placeholder="caregiver@example.com" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" class="form-control" required autocomplete="current-password" />
+          </div>
+          <label class="toggle-control" style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+            <input type="checkbox" id="login-remember" checked />
+            <span>Remember my login securely</span>
+          </label>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In to Private Dashboard</button>
+        </form>
+        <button type="button" class="btn btn-outline" style="width: 100%; margin-top: 10px;" onclick="handleGoogleSignIn()">
+          🔵 Continue with Google
+        </button>
+      </div>
+
+      <!-- REGISTER PANE -->
+      <div id="auth-pane-register" class="auth-pane" style="display: none;">
+        <form id="auth-register-form">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" class="form-control" required placeholder="e.g., Dr. Kavitha or Caregiver Allan" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" class="form-control" required autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 8 characters)</label>
+            <input type="password" id="reg-password" class="form-control" minlength="8" required autocomplete="new-password" />
+          </div>
+          <label class="toggle-control" style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+            <input type="checkbox" id="reg-remember" checked />
+            <span>Remember me on this device</span>
+          </label>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Create Private Account</button>
+        </form>
+      </div>
+
+      <!-- RESET PANE -->
+      <div id="auth-pane-reset" class="auth-pane" style="display: none;">
+        <form id="auth-reset-form">
+          <div class="form-group">
+            <label for="reset-email">Registered Email Address</label>
+            <input type="email" id="reset-email" class="form-control" required autocomplete="email" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Send Password Reset Email</button>
+        </form>
+      </div>
+
+      <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display:flex; justify-content: space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.authManager.enterGuestMode(); window.app.closeModal('auth-modal');">Continue as Guest</button>
+        <a href="./admin.html" class="muted-text" style="font-size: 0.85rem;">Admin Console →</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. FIREBASE CONFIG MODAL -->
   <div id="firebase-modal" class="modal-overlay" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
         <h3 data-i18n="firebaseTitle">Firebase Cloud Sync Configuration</h3>
-        <button class="modal-close-btn" onclick="window.app.closeModal('firebase-modal')">&times;</button>
+        <button class="modal-close-btn" type="button" onclick="window.app.closeModal('firebase-modal')">&times;</button>
       </div>
       <div>
-        <p style="font-size: 0.95rem; color: var(--slate-700); margin-bottom: 12px;">
-          Enter your facility's unique ID and paste your Firebase Web App configuration object to sync schedules across caregivers.
+        <p style="font-size: 0.95rem; margin-bottom: 12px;" class="muted-text">
+          Enter your facility ID and paste your Firebase Web App config JSON to enable cloud sync, Google Sign-In, password reset, and Admin Portal.
         </p>
-
         <div class="form-group">
           <label for="fb-facility-id" data-i18n="facilityId">Facility ID (Data Isolation)</label>
-          <input type="text" id="fb-facility-id" class="form-control" value="facility_mangalore_01" placeholder="e.g. shanti_dham_care_01" />
-          <small style="color: var(--slate-600);">Ensures your old-age home's data is completely isolated from other facilities.</small>
+          <input type="text" id="fb-facility-id" class="form-control" value="facility_mangalore_01" />
         </div>
-
         <div class="form-group">
           <label for="fb-json-config">Firebase Configuration JSON</label>
-          <textarea id="fb-json-config" class="form-control" rows="6" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-app.firebaseapp.com",
-  "projectId": "your-app",
-  "storageBucket": "your-app.appspot.com",
-  "messagingSenderId": "...",
-  "appId": "..."
-}'></textarea>
+          <textarea id="fb-json-config" class="form-control" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
         </div>
-
         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
           <button type="button" class="btn btn-outline" onclick="window.app.closeModal('firebase-modal')" data-i18n="cancel">Cancel</button>
           <button type="button" class="btn btn-primary" onclick="saveFirebaseSettings()">Save Configuration</button>
@@ -669,26 +830,38 @@
     </div>
   </div>
 
-  <!-- Application Scripts -->
+  <!-- 6. ANNOUNCEMENTS MODAL -->
+  <div id="announcements-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>📢 System Announcements</h3>
+        <button class="modal-close-btn" type="button" onclick="window.app.closeModal('announcements-modal')">&times;</button>
+      </div>
+      <div id="announcements-modal-list"></div>
+    </div>
+  </div>
+
+  <!-- Core Application Scripts (Non-essential modules lazy-loaded on demand) -->
+  <script src="./js/utils.js"></script>
+  <script src="./js/config.example.js"></script>
   <script src="./js/i18n.js"></script>
   <script src="./js/audio.js"></script>
   <script src="./js/voice.js"></script>
   <script src="./js/notifications.js"></script>
-  <script src="./js/storage.js"></script>
   <script src="./js/firebase-config.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/storage.js"></script>
   <script src="./js/app.js"></script>
 
   <script>
-    // Service Worker Registration for PWA & Push Notifications
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js')
-          .then(reg => console.log('SmartMed PWA ServiceWorker registered with scope:', reg.scope))
-          .catch(err => console.log('ServiceWorker registration error:', err));
+          .catch(err => console.warn('ServiceWorker registration error:', err));
       });
     }
 
-    function saveFirebaseSettings() {
+    async function saveFirebaseSettings() {
       const facilityId = document.getElementById('fb-facility-id').value;
       const jsonStr = document.getElementById('fb-json-config').value.trim();
 
@@ -696,19 +869,43 @@
         try {
           const config = JSON.parse(jsonStr);
           window.firebaseService.saveConfig(config, facilityId);
-          alert('Firebase configuration saved! Initializing cloud sync...');
-          window.firebaseService.initialize();
+          window.smartUtils.showToast('Firebase configuration saved! Connecting...', 'success');
+          await window.authManager.init();
         } catch (e) {
-          alert('Invalid JSON format. Please verify your Firebase configuration JSON.');
+          window.smartUtils.showToast('Invalid JSON format. Please verify your Firebase config.', 'error');
           return;
         }
       } else {
         window.firebaseService.saveConfig(null, facilityId);
-        alert('Operating in local offline storage mode.');
+        window.smartUtils.showToast('Switched to local offline storage mode.', 'info');
       }
 
       window.app.closeModal('firebase-modal');
       window.app.renderSettingsView();
+    }
+
+    async function handleGoogleSignIn() {
+      try {
+        await window.authManager.loginWithGoogle(document.getElementById('login-remember').checked);
+        window.app.closeModal('auth-modal');
+        window.smartUtils.showToast('Signed in with Google!', 'success');
+      } catch (err) {
+        window.app._showAuthError(err.message);
+      }
+    }
+
+    function downloadSmartMedBackup() {
+      const json = window.storageManager.exportBackupJSON();
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `smartmed-backup-${window.smartUtils.getLocalDateStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      window.smartUtils.showToast('Database JSON backup downloaded.', 'success');
     }
   </script>
 </body>

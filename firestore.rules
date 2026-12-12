@@ -2,48 +2,149 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions for secure multi-tenant isolation
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Verify caregiver belongs to the requested facility
+    // Server-side Admin RBAC:
+    // Admin access requires EITHER a Firebase Auth Custom Claim (`admin: true`)
+    // OR an entry in `/admins/{uid}` created exclusively via Firebase Console / Admin SDK.
+    // Clients can NEVER write to `/admins`.
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.admin == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isUserActive() {
+      return !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active != false;
+    }
+
     function isCaregiverOfFacility(facilityId) {
-      return isAuthenticated() && 
-             (request.auth.token.facilityId == facilityId || 
+      return isAuthenticated() &&
+             isUserActive() &&
+             (request.auth.token.facilityId == facilityId ||
               request.auth.uid == facilityId);
     }
 
-    // Facilities Collection (Tenant Isolation)
-    // Structure: /facilities/{facilityId}/...
+    // --- ADMIN REGISTRY (Read-only to self, never writable by clients) ---
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+
+    // --- USER PROFILES & PRIVATE HEALTH DATA ---
+    match /users/{userId} {
+      // Users can read their own profile; Admins can read all user profiles
+      allow read: if isOwner(userId) || isAdmin();
+
+      // Users can create their own profile ONLY with role == 'user' and active == true
+      allow create: if isOwner(userId)
+                    && request.resource.data.role == 'user'
+                    && request.resource.data.active == true;
+
+      // Users can update their own profile fields without escalating role or self-reactivating
+      // Admins can update any user (e.g., activate / deactivate accounts)
+      allow update: if (isOwner(userId)
+                        && isUserActive()
+                        && request.resource.data.role == resource.data.role
+                        && request.resource.data.active == resource.data.active)
+                    || isAdmin();
+
+      allow delete: if isAdmin();
+
+      // Private user subcollections: residents, schedules, history, devices, appointments, careSettings
+      match /residents/{residentId} {
+        allow read, write: if isOwner(userId) && isUserActive();
+      }
+
+      match /schedules/{scheduleId} {
+        allow read, write: if isOwner(userId) && isUserActive();
+      }
+
+      match /history/{logId} {
+        allow read: if isOwner(userId) && isUserActive();
+        allow create: if isOwner(userId) && isUserActive();
+        // Audit history cannot be forged retroactively
+        allow update, delete: if false;
+      }
+
+      match /devices/{deviceId} {
+        allow read, write: if isOwner(userId) && isUserActive();
+      }
+
+      match /appointments/{appointmentId} {
+        allow read, write: if isOwner(userId) && isUserActive();
+      }
+
+      match /careSettings/{settingId} {
+        allow read, write: if isOwner(userId) && isUserActive();
+      }
+    }
+
+    // --- LEGACY MULTI-CAREGIVER FACILITIES (Preserved) ---
     match /facilities/{facilityId} {
-      // Only authorized caregivers belonging to this facility can read/write
       allow read, write: if isCaregiverOfFacility(facilityId);
 
-      // Residents Subcollection
       match /residents/{residentId} {
         allow read, write: if isCaregiverOfFacility(facilityId);
       }
 
-      // Medicine Schedules Subcollection
       match /schedules/{scheduleId} {
         allow read, write: if isCaregiverOfFacility(facilityId);
       }
 
-      // Adherence Logs & History Subcollection
       match /history/{logId} {
         allow read, create: if isCaregiverOfFacility(facilityId);
-        // Do not allow retroactive modification of compliance audit history
         allow update, delete: if false;
       }
 
-      // Device Preferences Subcollection
       match /devices/{deviceId} {
         allow read, write: if isCaregiverOfFacility(facilityId);
       }
     }
 
-    // Deny all other access by default
+    // --- REPORTED ISSUES ---
+    match /issues/{issueId} {
+      allow create: if isAuthenticated()
+                    && isUserActive()
+                    && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // --- SYSTEM ANNOUNCEMENTS / ADMIN NOTIFICATIONS ---
+    match /announcements/{announcementId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // --- NON-PHI ANALYTICS & ACTIVITY LOGS ---
+    match /analytics/{eventId} {
+      allow create: if isAuthenticated()
+                    && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /activityLogs/{logId} {
+      allow create: if isAuthenticated()
+                    && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // --- SYSTEM CONFIGURATION (Supported Languages, Feature Flags) ---
+    match /systemConfig/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Deny everything else
     match /{document=**} {
       allow read, write: if false;
     }

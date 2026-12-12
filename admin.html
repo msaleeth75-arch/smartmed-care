@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartMed Care - Admin Portal</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-logo" aria-hidden="true">🛡️</div>
+      <div>
+        <h1 class="brand-title">SmartMed Care Admin</h1>
+        <p class="brand-tagline">Server-Protected Role-Based Administration Console</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <a href="./index.html" class="btn btn-outline btn-sm">← Back to User App</a>
+      <button id="admin-theme-toggle" class="btn btn-outline btn-sm" type="button" title="Toggle theme">🌙</button>
+      <button id="admin-logout-btn" class="btn btn-danger-outline btn-sm" type="button" style="display: none;">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- ADMIN LOGIN GATE -->
+    <section id="admin-login-section" class="admin-auth-wrap">
+      <div class="guide-card glass-card admin-login-card">
+        <h2>🔐 Administrator Sign-In</h2>
+        <p class="muted-text" style="margin-bottom: 16px;">
+          Access is verified server-side via Firebase Authentication and Firestore Security Rules (<code>/admins/{uid}</code> or custom claim <code>admin: true</code>).
+        </p>
+
+        <div id="admin-setup-notice" class="ai-warning-item severity-medium" style="display: none; margin-bottom: 14px;">
+          <strong>Firebase Not Configured:</strong> Paste your Firebase Web App config below (or in the main app Settings) and deploy <code>firestore.rules</code> first. No client-side bypass exists.
+          <div style="margin-top: 8px;">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-admin-open-fb">Configure Firebase Project</button>
+          </div>
+        </div>
+
+        <div id="admin-auth-error" class="auth-error-box" style="display: none;"></div>
+
+        <form id="admin-login-form">
+          <div class="form-group">
+            <label for="admin-email">Admin Email</label>
+            <input type="email" id="admin-email" class="form-control" required autocomplete="username" placeholder="admin@yourdomain.com" />
+          </div>
+          <div class="form-group">
+            <label for="admin-password">Password</label>
+            <input type="password" id="admin-password" class="form-control" required autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Sign In to Admin Console</button>
+        </form>
+
+        <div style="margin-top: 12px; text-align: center;">
+          <button type="button" class="btn btn-outline" id="admin-google-btn" style="width: 100%;">Continue with Google</button>
+        </div>
+
+        <details style="margin-top: 16px; font-size: 0.88rem; color: var(--slate-600);">
+          <summary style="cursor: pointer; font-weight: 600;">How to grant Admin access securely</summary>
+          <ol style="margin-top: 8px; padding-left: 18px; line-height: 1.6;">
+            <li>Enable Email/Password &amp; Google Auth in Firebase Console.</li>
+            <li>Deploy <code>firestore.rules</code> from this repository.</li>
+            <li>Create a user in Firebase Auth, copy their <code>UID</code>, and create document <code>/admins/&lt;UID&gt;</code> with <code>{ active: true }</code> in Firestore Console (clients cannot write to <code>/admins</code>).</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <!-- ADMIN DASHBOARD (Shown ONLY after server-side admin verification) -->
+    <section id="admin-dashboard-section" style="display: none;">
+      <div class="view-header">
+        <div class="view-title-group">
+          <h2>Platform Overview</h2>
+          <span id="admin-identity-badge" class="status-badge badge-active"></span>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="admin-refresh-btn">🔄 Refresh Data</button>
+        </div>
+      </div>
+
+      <!-- Admin KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card glass-card kpi-total">
+          <div class="kpi-icon">👥</div>
+          <div>
+            <div id="adm-kpi-users" class="kpi-val">0</div>
+            <div class="kpi-title">Total Registered Users</div>
+          </div>
+        </div>
+        <div class="kpi-card glass-card kpi-taken">
+          <div class="kpi-icon">🟢</div>
+          <div>
+            <div id="adm-kpi-active" class="kpi-val">0</div>
+            <div class="kpi-title">Active Accounts</div>
+          </div>
+        </div>
+        <div class="kpi-card glass-card kpi-upcoming">
+          <div class="kpi-icon">💊</div>
+          <div>
+            <div id="adm-kpi-reminders" class="kpi-val">0</div>
+            <div class="kpi-title">Total Medicine Reminders</div>
+          </div>
+        </div>
+        <div class="kpi-card glass-card kpi-overdue">
+          <div class="kpi-icon">🐞</div>
+          <div>
+            <div id="adm-kpi-issues" class="kpi-val">0</div>
+            <div class="kpi-title">Open Reported Issues</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="admin-tabs-bar">
+        <button class="btn btn-sm admin-tab active" data-adm-tab="users">👥 Users</button>
+        <button class="btn btn-sm admin-tab" data-adm-tab="issues">🐞 Issues</button>
+        <button class="btn btn-sm admin-tab" data-adm-tab="notifications">📢 Notifications</button>
+        <button class="btn btn-sm admin-tab" data-adm-tab="analytics">📈 Analytics</button>
+        <button class="btn btn-sm admin-tab" data-adm-tab="languages">🌐 Languages</button>
+        <button class="btn btn-sm admin-tab" data-adm-tab="health">🖥️ Health & Logs</button>
+      </div>
+
+      <div id="admin-tab-content"></div>
+    </section>
+  </main>
+
+  <!-- Firebase Config Modal for Admin -->
+  <div id="admin-fb-modal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Firebase Project Configuration</h3>
+        <button class="modal-close-btn" id="btn-close-admin-fb">&times;</button>
+      </div>
+      <div class="form-group">
+        <label for="adm-fb-json">Firebase Web Config JSON</label>
+        <textarea id="adm-fb-json" class="form-control" rows="6" placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn btn-primary" id="btn-save-admin-fb">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/utils.js"></script>
+  <script src="./js/config.example.js"></script>
+  <script src="./js/firebase-config.js"></script>
+  <script src="./js/admin.js"></script>
+</body>
+</html>
