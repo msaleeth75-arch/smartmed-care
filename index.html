@@ -3,26 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>SmartMed Care - Compassionate Elderly Medicine &amp; Caregiver Platform</title>
+  <title>SmartMed Care — Because Every Life Deserves Care</title>
 
-  <!-- PWA Meta Tags -->
   <meta name="theme-color" content="#0284c7" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="SmartMed Care" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg" />
   <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
-  <link rel="stylesheet" href="./css/styles.css?v=5" />
+  <link rel="stylesheet" href="./css/styles.css?v=6" />
 </head>
 <body class="home-standalone-body">
 
-  <!-- Sticky Glass Home Header -->
+  <!-- Sticky Healthcare Header -->
   <header class="app-header">
     <div class="brand-section">
       <div class="brand-logo" aria-hidden="true">💊</div>
       <div>
         <h1 class="brand-title" data-i18n="appName">SmartMed Care</h1>
-        <p class="brand-tagline" data-i18n="appTagline">Elderly Medicine Reminder &amp; Old-Age Home Caregiver System</p>
+        <p class="brand-tagline" data-i18n="appTagline">Elderly Medicine Reminder &amp; Family Care Platform</p>
       </div>
     </div>
 
@@ -50,132 +49,217 @@
         </select>
       </div>
 
-      <button id="home-theme-toggle" class="btn btn-outline btn-sm" type="button" title="Toggle Dark/Light Mode">🌙</button>
-      <a href="./app.html?auth=login" class="btn btn-outline btn-sm hide-xs" data-i18n="signInBtn">Sign In</a>
-      <a href="./app.html" class="btn btn-primary btn-sm">📅 <span data-i18n="openDashboardBtn">Open Dashboard</span></a>
+      <button id="btn-senior-mode-home" class="btn btn-outline btn-sm senior-mode-btn" type="button" aria-pressed="false">
+        👴 <span>Senior Mode</span>
+      </button>
+      <button id="home-theme-toggle" class="btn btn-outline btn-sm hide-in-senior" type="button" title="Toggle Dark/Light Mode">🌙</button>
+      <a href="./app.html?auth=login" class="btn btn-outline btn-sm" data-i18n="signInBtn">Login</a>
+      <a href="./app.html" class="btn btn-primary btn-sm">Get Started</a>
     </div>
   </header>
 
-  <!-- FULL-BLEED OLD-AGE CARE WALLPAPER HERO -->
-  <section class="wallpaper-hero-section">
-    <img src="./images/oldage-care-wallpaper.jpg" alt="Compassionate nurse caring for elderly senior couple in sunlit senior care lounge" width="1400" height="788" class="wallpaper-bg-img" />
-    <div class="wallpaper-scrim"></div>
+  <!-- 1 & 2. FULL-WIDTH GROUP FAMILY PHOTO HERO -->
+  <section class="wallpaper-hero-section hero-editorial">
+    <img
+      src="./images/hero-family-group.jpg"
+      alt="Happy multi-generational family supporting elderly grandparents at home"
+      width="1400"
+      height="788"
+      class="wallpaper-bg-img hero-family-pos"
+    />
+    <div class="wallpaper-scrim editorial-scrim"></div>
 
     <div class="wallpaper-hero-inner">
-      <div class="wallpaper-hero-glass glass-card tilt-3d">
-        <div class="hero-pill-badge">🤍 <span data-i18n="heroBadge">Compassionate Elderly Care &amp; AI Medicine Management</span></div>
-        <h2 class="hero-display-title" data-i18n="heroTitle">Smart, Reliable Medicine Care for Every Generation</h2>
-        <p class="hero-lead" data-i18n="heroSubtitle">
-          Built for families, seniors, and old-age care homes—combining gentle multilingual spoken reminders, reliable mobile &amp; smartwatch alerts, and AI schedule safety checks.
+      <div class="editorial-hero-content">
+        <div class="hero-trust-pill">💙 Smarter Medication. Safer Living. Better Care.</div>
+        <h2 class="editorial-hero-title">Because Every Life Deserves Care.</h2>
+        <p class="editorial-hero-sub">
+          SmartMed Care helps you and your loved ones manage medicines, stay on schedule and take control of everyday healthcare.
         </p>
 
         <div class="hero-cta-row">
-          <a href="./app.html" class="btn btn-primary btn-lg">
-            📅 <span data-i18n="openDashboardBtn">Open Medicine Dashboard</span>
-          </a>
-          <a href="./app.html?demo=1" class="btn btn-success btn-lg">
-            ⚡ <span data-i18n="demoData">Try Sample Demo Data</span>
-          </a>
-          <a href="./app.html?auth=login" class="btn btn-outline">
-            🔐 <span data-i18n="signInBtn">Sign In / Register</span>
-          </a>
+          <a href="./app.html" id="hero-get-started-link" class="btn btn-primary btn-lg">Get Started</a>
+          <a href="./app.html?auth=login" class="btn btn-light-glass btn-lg">Login</a>
+          <a href="#how-it-works" class="btn btn-outline-light btn-lg">How It Works</a>
         </div>
 
-        <div class="wallpaper-trust-strip">
-          <span>✅ 17 Languages &amp; Voice TTS</span>
-          <span>✅ Mobile Alarm Catch-Up &amp; Wake Lock</span>
-          <span>✅ Smartwatch Forwarding</span>
-          <span>✅ Private Per-User Accounts</span>
-        </div>
+        <p class="editorial-trust-line">
+          Smarter Medication. Safer Living. Better Care.
+        </p>
       </div>
     </div>
   </section>
 
-  <main class="main-content" style="padding-top: 28px;">
+  <main class="main-content" style="padding-top: 32px;">
 
-    <!-- 3D SMART MEDICINE PLATFORM SHOWCASE -->
-    <section class="hero-landing-card glass-card">
-      <div class="hero-copy-col">
-        <div class="hero-pill-badge">🧊 3D Smart Care Architecture</div>
-        <h3 class="hero-subdisplay-title">Designed for Seniors, Caregivers &amp; Nursing Homes</h3>
-        <p class="hero-lead">
-          Track Morning, Afternoon, Evening, and Night prescriptions effortlessly. Elderly mode simplifies buttons into extra-large high-contrast controls while caregivers monitor adherence, stock levels, and doctor visits.
-        </p>
-        <div class="hero-cta-row">
-          <a href="./app.html?view=residents" class="btn btn-primary btn-sm">👥 Manage Residents</a>
-          <a href="./app.html?view=care" class="btn btn-outline btn-sm">🧩 Family &amp; Elderly Mode</a>
-          <a href="./app.html?view=history" class="btn btn-outline btn-sm">📊 Weekly &amp; PDF Reports</a>
+    <!-- REALISTIC CARE PHOTOGRAPHY STRIP -->
+    <section class="photo-stories-section">
+      <div class="home-section-head">
+        <div>
+          <h3>Compassionate Healthcare Built Around Real Families</h3>
+          <p class="muted-text">Thoughtfully designed for seniors, caring family members, and healthcare teams.</p>
         </div>
       </div>
 
-      <div class="hero-visual-col">
-        <div class="hero-stage-3d tilt-3d">
-          <img src="./images/hero-smartmed-3d.jpg" alt="SmartMed Care 3D Smart Pill Organizer, Mobile Schedule, and Smartwatch Alert" width="1100" height="619" loading="lazy" class="hero-3d-img" />
-          <div class="float-badge-3d badge-top-left">🔊 Voice Alerts Active</div>
-          <div class="float-badge-3d badge-bottom-right">🛡️ AI Conflict Shield</div>
+      <div class="photo-stories-grid">
+        <article class="photo-story-card glass-card">
+          <div class="photo-frame-rounded">
+            <img src="./images/doctor-senior-care.jpg" alt="Doctor warmly consulting with an elderly patient" width="840" height="630" loading="lazy" />
+          </div>
+          <div class="photo-story-body">
+            <h4>Guided by Medical Clarity</h4>
+            <p class="muted-text">Organize clear dosage schedules, meal rules, and upcoming doctor appointments in one secure place.</p>
+          </div>
+        </article>
+
+        <article class="photo-story-card glass-card">
+          <div class="photo-frame-rounded">
+            <img src="./images/senior-smartphone.jpg" alt="Smiling senior couple comfortably using a smartphone together" width="840" height="630" loading="lazy" />
+          </div>
+          <div class="photo-story-body">
+            <h4>Simple for Seniors</h4>
+            <p class="muted-text">One-tap <strong>Senior Mode</strong> enlarges buttons, boosts contrast, and speaks medicine reminders aloud in 17 languages.</p>
+          </div>
+        </article>
+
+        <article class="photo-story-card glass-card">
+          <div class="photo-frame-rounded">
+            <img src="./images/oldage-care-wallpaper.jpg" alt="Caregiver supporting smiling elderly couple with daily care" width="1400" height="788" loading="lazy" />
+          </div>
+          <div class="photo-story-body">
+            <h4>Trusted by Care Homes</h4>
+            <p class="muted-text">Track multiple residents, prevent missed doses, and keep loved ones informed with consent.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. HOW TO USE SMARTMED CARE - INTERACTIVE VIDEO TUTORIAL -->
+    <section id="how-it-works" class="tutorial-section" style="margin-top: 36px;">
+      <div class="home-section-head">
+        <div>
+          <h3>How to Use SmartMed Care</h3>
+          <p class="muted-text">Watch our step-by-step interactive walkthrough covering every essential feature.</p>
+        </div>
+        <a href="./app.html?demo=1" class="btn btn-primary btn-sm">⚡ Try Interactive Demo</a>
+      </div>
+
+      <!-- Lazy-Loaded Video Walkthrough Player -->
+      <div id="tutorial-player-mount">
+        <div class="tutorial-player-shell glass-card">
+          <div class="tutorial-stage-wrap">
+            <div class="tutorial-poster-overlay" style="position: relative; aspect-ratio: 16 / 9;">
+              <img src="./images/hero-smartmed-3d.jpg" alt="How to Use SmartMed Care Video Thumbnail" width="1100" height="619" loading="lazy" class="tutorial-poster-img" />
+              <div class="tutorial-poster-scrim">
+                <button type="button" id="tutorial-bootstrap-play" class="tutorial-big-play-btn">
+                  ▶ <span>Play Video Tutorial (01:20)</span>
+                </button>
+                <small>8 guided steps • Subtitles • Fullscreen • Transcript</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transcript + Simple Elderly Tutorial Grid -->
+      <div class="ai-grid" style="margin-top: 18px;">
+        <div class="guide-card glass-card">
+          <h4>📄 Full Video Transcript (8 Steps)</h4>
+          <details class="transcript-details">
+            <summary style="cursor: pointer; font-weight: 700; color: var(--primary); margin: 8px 0;">Read Complete Step-by-Step Transcript</summary>
+            <ol class="transcript-list">
+              <li><strong>00:00 — Register &amp; Log In:</strong> Tap <em>Login</em> or <em>Get Started</em>, sign up with email or Google, and open your private dashboard.</li>
+              <li><strong>00:10 — Access the Dashboard:</strong> View today's schedule, live next-dose countdown, and daily adherence percentage.</li>
+              <li><strong>00:20 — Add a Medicine:</strong> Add a resident/profile, then enter medicine name, dosage, and meal timing.</li>
+              <li><strong>00:30 — Set Medicine Reminders:</strong> Pick one or more daily times, repeat days, and tap <em>Arm Mobile Alarm</em>.</li>
+              <li><strong>00:40 — Track Taken &amp; Missed Medicines:</strong> Tap <em>TAKEN</em>, <em>SNOOZE</em> (5 min), or <em>MISSED</em> to log history and update reports.</li>
+              <li><strong>00:50 — Connect Supported Devices:</strong> Enable browser notifications and follow smartphone forwarding steps for Noise, Apple Watch, or Wear OS.</li>
+              <li><strong>01:00 — Family Monitoring with Permission:</strong> Open <em>Care Modules</em> to authorize family caregivers and emergency contacts.</li>
+              <li><strong>01:10 — Change Language:</strong> Switch between English, Kannada, Hindi, Malayalam, Tamil, Arabic, Urdu, and more anytime.</li>
+            </ol>
+          </details>
+        </div>
+
+        <div class="guide-card glass-card senior-guide-card">
+          <div class="card-flex-head">
+            <h4>👴 Simple Guide for Elderly Users</h4>
+            <button type="button" class="btn btn-success btn-sm senior-mode-trigger">Turn On Senior Mode</button>
+          </div>
+          <ol class="elderly-simple-steps">
+            <li><strong>Step 1:</strong> Tap <em>Get Started</em> to see your medicines for today.</li>
+            <li><strong>Step 2:</strong> When the alarm rings or speaks your name, take your medicine with water.</li>
+            <li><strong>Step 3:</strong> Tap the big green <strong>TAKEN</strong> button.</li>
+            <li><strong>Step 4:</strong> Need 5 more minutes? Tap the orange <strong>SNOOZE</strong> button.</li>
+          </ol>
         </div>
       </div>
     </section>
 
-    <!-- MOBILE ALARM & SMARTWATCH SYNC SPOTLIGHT -->
-    <section class="spotlight-card glass-card" style="margin-bottom: 26px;">
+    <!-- 4. FAMILY CARE SECTION -->
+    <section id="family-care" class="family-care-section glass-card" style="margin-top: 36px;">
+      <div class="family-care-photo-col">
+        <div class="photo-frame-rounded">
+          <img
+            src="./images/family-care-parents.jpg"
+            alt="Adult children caring for their smiling elderly parents at home with daily medicines"
+            width="1100"
+            height="619"
+            loading="lazy"
+          />
+        </div>
+      </div>
+
+      <div class="family-care-copy-col">
+        <span class="status-badge badge-active">Family Connected Care</span>
+        <h3>Care for Your Parents, Even When You’re Away.</h3>
+        <p class="muted-text">
+          Stay close to your parents' daily health routine with respectful, permission-based visibility and gentle reminders.
+        </p>
+
+        <ul class="family-care-checklist">
+          <li><strong>✓ Medicine Schedule Monitoring with Consent:</strong> Parents approve who can view or assist with schedules.</li>
+          <li><strong>✓ Family Reminders:</strong> Coordinate morning, afternoon, and night doses across caregivers.</li>
+          <li><strong>✓ Missed Medicine Notifications:</strong> Quickly spot overdue or missed-dose alerts before gaps grow.</li>
+          <li><strong>✓ Caregiver Access:</strong> Assign read-only family monitors or active caregivers anytime.</li>
+          <li><strong>✓ Elderly-Friendly Dashboard:</strong> One-tap Senior Mode with large text, high contrast, and voice guidance.</li>
+        </ul>
+
+        <div class="hero-cta-row" style="margin-top: 16px;">
+          <a href="./app.html?view=care" class="btn btn-primary">Open Family Care Modules</a>
+          <a href="./app.html?senior=1" class="btn btn-outline">Open Elderly Dashboard</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SMARTWATCH & MOBILE CONNECTIVITY SPOTLIGHT -->
+    <section class="spotlight-card glass-card hide-in-senior" style="margin-top: 32px;">
       <div class="spotlight-media">
         <img src="./images/devices-alert-3d.jpg" alt="Smartphone and Smartwatch Medicine Notification Sync" width="960" height="720" loading="lazy" class="spotlight-3d-img" />
       </div>
       <div class="spotlight-body">
-        <span class="status-badge badge-active">Mobile-Resilient Alarm Engine</span>
-        <h3>📱 Reliable Phone Alarms &amp; Smartwatch Forwarding</h3>
+        <span class="status-badge badge-active">Mobile &amp; Wearable Ready</span>
+        <h3>Reliable Phone Alarms &amp; Smartwatch Forwarding</h3>
         <p class="muted-text">
-          Engineered specifically for mobile phones: <strong>30-minute timer catch-up</strong> when phones dim, <strong>dual Web Audio + WAV fallback</strong> for iOS &amp; Android, <strong>Screen Wake Lock</strong>, and instant notification forwarding to Noise, Apple Watch, and Wear OS smartwatches.
+          Designed for mobile reliability with a 30-minute timer catch-up window, dual Web Audio + WAV chimes for iOS &amp; Android, Screen Wake Lock, and companion notification forwarding to Noise, Apple Watch, and Wear OS.
         </p>
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
-          <a href="./app.html?view=devices" class="btn btn-primary btn-sm">⌚ Connect Phone &amp; Watch</a>
-          <a href="./app.html?view=dashboard" class="btn btn-outline btn-sm">🔔 Arm Mobile Alarm</a>
+          <a href="./app.html?view=devices" class="btn btn-primary btn-sm">⌚ Connect Devices</a>
+          <a href="./app.html?view=ai" class="btn btn-outline btn-sm">🤖 AI Schedule Assistant</a>
         </div>
       </div>
     </section>
 
-    <!-- 3D MODULAR CAPABILITIES GRID -->
-    <div class="home-section-head">
-      <div>
-        <h3>🚀 Explore Every SmartMed Care Workspace</h3>
-        <p class="muted-text">Jump directly to any module in the SmartMed Care application.</p>
-      </div>
-    </div>
-
-    <section class="future-grid-3d">
-      <a href="./app.html?view=ai" class="future-card-3d tilt-3d glass-card home-card-link">
-        <div class="future-icon-3d">🤖</div>
-        <h4>AI Schedule Assistant</h4>
-        <p class="muted-text">Meal-aligned dosing slots, user-entry conflict warnings, missed-dose patterns, and daily care routines.</p>
-      </a>
-      <a href="./app.html?view=settings" class="future-card-3d tilt-3d glass-card home-card-link">
-        <div class="future-icon-3d">🗣️</div>
-        <h4>17-Language Voice Care</h4>
-        <p class="muted-text">Spoken reminders in English, Kannada, Hindi, Malayalam, Tamil, Arabic (RTL), Urdu (RTL), and more.</p>
-      </a>
-      <a href="./app.html?view=care" class="future-card-3d tilt-3d glass-card home-card-link">
-        <div class="future-icon-3d">👨‍👩‍👧</div>
-        <h4>Elderly &amp; Family Care</h4>
-        <p class="muted-text">Caregiver permissions, emergency 1-tap call links, medicine stock &amp; expiry alerts, and doctor visits.</p>
-      </a>
-      <a href="./app.html?view=history" class="future-card-3d tilt-3d glass-card home-card-link">
-        <div class="future-icon-3d">📈</div>
-        <h4>Weekly &amp; PDF Reports</h4>
-        <p class="muted-text">7-day SVG charts, 30-day adherence heatmaps, CSV exports, JSON backup, and printable PDF reports.</p>
-      </a>
-    </section>
-
-    <!-- HOME FOOTER -->
+    <!-- FOOTER -->
     <footer class="home-footer glass-card">
       <div>
-        <strong>SmartMed Care</strong> — Compassionate Elderly Medicine Management
+        <strong>SmartMed Care</strong> — Smarter Medication. Safer Living. Better Care.
       </div>
       <div class="home-footer-links">
         <a href="./app.html">Medicine Dashboard</a>
-        <a href="./app.html?view=devices">Smartwatch Setup</a>
-        <a href="./app.html?view=settings">Backup &amp; Settings</a>
-        <a href="./admin.html">🛡️ Admin Portal</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#family-care">Family Care</a>
+        <a href="./app.html?view=settings">Settings &amp; Backup</a>
+        <a href="./admin.html" class="hide-in-senior">🛡️ Admin Portal</a>
       </div>
     </footer>
 
@@ -184,12 +268,12 @@
   <script src="./js/i18n.js"></script>
   <script>
     (function () {
-      // Preserve old #dashboard bookmarks cleanly
       if (window.location.hash === '#dashboard') {
         window.location.replace('./app.html');
         return;
       }
 
+      // Theme initialization
       const savedTheme = localStorage.getItem('smartmed_theme') ||
         (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
@@ -202,11 +286,59 @@
       }
       applyTheme(savedTheme);
 
-      document.getElementById('home-theme-toggle').addEventListener('click', () => {
-        const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-        applyTheme(curr === 'dark' ? 'light' : 'dark');
+      const themeBtn = document.getElementById('home-theme-toggle');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const curr = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          applyTheme(curr === 'dark' ? 'light' : 'dark');
+        });
+      }
+
+      // Senior Mode (Elderly-Friendly Mode) synced across Home & App
+      const SENIOR_KEY = 'smartmed_senior_mode';
+      function applySeniorMode(enabled, speak = false) {
+        const on = !!enabled;
+        document.body.classList.toggle('elderly-mode', on);
+        document.body.classList.toggle('senior-high-contrast', on);
+        localStorage.setItem(SENIOR_KEY, on ? 'true' : 'false');
+
+        const btn = document.getElementById('btn-senior-mode-home');
+        if (btn) {
+          btn.setAttribute('aria-pressed', String(on));
+          btn.classList.toggle('btn-success', on);
+          btn.classList.toggle('btn-outline', !on);
+          btn.innerHTML = on ? '👴 <span>Senior Mode: ON</span>' : '👴 <span>Senior Mode</span>';
+        }
+        const getStarted = document.getElementById('hero-get-started-link');
+        if (getStarted) {
+          getStarted.href = on ? './app.html?senior=1' : './app.html';
+        }
+        if (speak && on && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.cancel();
+            const utt = new SpeechSynthesisUtterance('Senior Mode enabled. Text and buttons are now larger and easier to read.');
+            utt.rate = 0.88;
+            window.speechSynthesis.speak(utt);
+          } catch (e) {}
+        }
+      }
+
+      const initialSenior = new URLSearchParams(window.location.search).get('senior') === '1' ||
+        localStorage.getItem(SENIOR_KEY) === 'true';
+      applySeniorMode(initialSenior, false);
+
+      const seniorBtn = document.getElementById('btn-senior-mode-home');
+      if (seniorBtn) {
+        seniorBtn.addEventListener('click', () => {
+          const isCurrentlyOn = document.body.classList.contains('elderly-mode');
+          applySeniorMode(!isCurrentlyOn, true);
+        });
+      }
+      document.querySelectorAll('.senior-mode-trigger').forEach(el => {
+        el.addEventListener('click', () => applySeniorMode(true, true));
       });
 
+      // i18n setup
       if (window.i18n) {
         window.i18n.applyTranslations();
         document.querySelectorAll('.language-select').forEach(sel => {
@@ -214,20 +346,37 @@
         });
       }
 
-      // Subtle GPU 3D tilt on pointer devices
-      if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(hover: hover)').matches) {
-        document.addEventListener('mousemove', (e) => {
-          const card = e.target.closest('.tilt-3d');
-          document.querySelectorAll('.tilt-3d[data-tilted="1"]').forEach(el => {
-            if (el !== card) { el.style.transform = ''; el.removeAttribute('data-tilted'); }
-          });
-          if (!card) return;
-          const rect = card.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width - 0.5;
-          const y = (e.clientY - rect.top) / rect.height - 0.5;
-          card.setAttribute('data-tilted', '1');
-          card.style.transform = `perspective(1000px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-2px)`;
-        }, { passive: true });
+      // Lazy-load interactive Tutorial Video Player on click or near viewport
+      let playerLoaded = false;
+      function loadTutorialPlayer(autoStart = false) {
+        if (playerLoaded) return;
+        playerLoaded = true;
+        const s = document.createElement('script');
+        s.src = './js/tutorial-player.js';
+        s.async = true;
+        s.onload = () => {
+          if (window.SmartMedTutorialPlayer) {
+            const player = new window.SmartMedTutorialPlayer('tutorial-player-mount');
+            if (autoStart) player.play();
+          }
+        };
+        document.head.appendChild(s);
+      }
+
+      const bootPlayBtn = document.getElementById('tutorial-bootstrap-play');
+      if (bootPlayBtn) {
+        bootPlayBtn.addEventListener('click', () => loadTutorialPlayer(true));
+      }
+
+      const howItWorksEl = document.getElementById('how-it-works');
+      if (howItWorksEl && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some(en => en.isIntersecting)) {
+            loadTutorialPlayer(false);
+            io.disconnect();
+          }
+        }, { rootMargin: '200px' });
+        io.observe(howItWorksEl);
       }
 
       if ('serviceWorker' in navigator) {

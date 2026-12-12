@@ -1190,9 +1190,340 @@ body.elderly-mode .hide-xs { display: none; }
   margin-bottom: 16px;
 }
 
+/* ==================== EDITORIAL FAMILY HERO, PHOTO GALLERY, VIDEO TUTORIAL & SENIOR MODE ==================== */
+.hero-editorial {
+  min-height: 600px;
+}
+
+.hero-family-pos {
+  object-position: center 22%;
+}
+
+.editorial-scrim {
+  background: linear-gradient(
+    95deg,
+    rgba(7, 17, 32, 0.86) 0%,
+    rgba(7, 17, 32, 0.64) 48%,
+    rgba(7, 17, 32, 0.28) 100%
+  ) !important;
+}
+
+.editorial-hero-content {
+  max-width: 660px;
+  color: #ffffff;
+}
+
+.hero-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #e0f2fe;
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.editorial-hero-title {
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+  margin-bottom: 14px;
+}
+
+.editorial-hero-sub {
+  font-size: clamp(1rem, 1.4vw, 1.18rem);
+  color: rgba(241, 245, 249, 0.94);
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.btn-light-glass {
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f172a;
+  font-weight: 700;
+}
+.btn-light-glass:hover { background: #ffffff; }
+
+.btn-outline-light {
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+}
+.btn-outline-light:hover { background: rgba(255, 255, 255, 0.18); }
+
+.editorial-trust-line {
+  margin-top: 16px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #bae6fd;
+}
+
+/* Realistic Photo Story Cards */
+.photo-stories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 18px;
+}
+
+.photo-story-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  padding: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.photo-story-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+}
+
+.photo-frame-rounded {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--surface-muted);
+}
+
+.photo-frame-rounded img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.photo-story-card:hover .photo-frame-rounded img {
+  transform: scale(1.03);
+}
+
+.photo-story-body { padding: 14px 4px 4px; }
+.photo-story-body h4 { font-size: 1.12rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; }
+
+/* Tutorial Walkthrough Video Player */
+.tutorial-player-shell {
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  overflow: hidden;
+}
+
+.tutorial-stage-wrap {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: #0b1628;
+}
+
+#tutorial-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: pointer;
+}
+
+.tutorial-poster-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+}
+
+.tutorial-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tutorial-poster-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 17, 32, 0.56);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #ffffff;
+  text-align: center;
+  padding: 16px;
+}
+
+.tutorial-big-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--primary);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  padding: 14px 28px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(2, 132, 199, 0.45);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.tutorial-big-play-btn:hover { transform: scale(1.04); background: var(--primary-dark); }
+
+.tutorial-subtitle-bar {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  background: rgba(15, 23, 42, 0.86);
+  color: #f8fafc;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-align: center;
+  z-index: 2;
+}
+
+.tutorial-controls-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.tut-time-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.tut-seek-bar {
+  flex: 1;
+  min-width: 140px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.active-cc { border-color: var(--primary); color: var(--primary); }
+
+.tutorial-chapters-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tut-chapter-chip {
+  background: var(--surface-muted);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tut-chapter-chip.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.transcript-list, .elderly-simple-steps {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.94rem;
+}
+
+/* Family Care Section */
+.family-care-section {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 26px;
+  align-items: center;
+  padding: 26px;
+  border-radius: var(--radius-lg);
+}
+
+.family-care-photo-col .photo-frame-rounded {
+  aspect-ratio: 16 / 10;
+}
+
+.family-care-copy-col h3 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 8px 0;
+}
+
+.family-care-checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.96rem;
+}
+
+/* Senior Mode (Elderly-Friendly High Contrast & Simplified Nav) */
+body.senior-high-contrast {
+  --font-base: 20px;
+}
+
+body.senior-high-contrast .hide-in-senior {
+  display: none !important;
+}
+
+body.senior-high-contrast .btn {
+  min-height: 54px;
+  font-size: 1.08rem;
+  padding: 12px 20px;
+  border-width: 2px;
+}
+
+body.senior-high-contrast .dose-med-title,
+body.senior-high-contrast .schedule-med-title {
+  font-size: 1.6rem;
+  letter-spacing: 0.01em;
+}
+
+body.senior-high-contrast .dose-card,
+body.senior-high-contrast .guide-card,
+body.senior-high-contrast .photo-story-card {
+  border: 2px solid var(--text-main);
+}
+
 @media (max-width: 900px) {
-  .hero-landing-card, .spotlight-card, .spotlight-mini { grid-template-columns: 1fr; }
+  .hero-landing-card, .spotlight-card, .spotlight-mini, .family-care-section { grid-template-columns: 1fr; }
   .home-telemetry-strip { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .hero-editorial {
+    padding-top: 20px !important;
+    min-height: 500px !important;
+  }
+  .hero-editorial .wallpaper-bg-img {
+    height: 100% !important;
+  }
+  .hero-editorial .wallpaper-scrim {
+    height: 100% !important;
+    background: linear-gradient(180deg, rgba(7, 17, 32, 0.55) 0%, rgba(7, 17, 32, 0.84) 100%) !important;
+  }
 }
 
 /* Mobile Responsive */

@@ -15,7 +15,7 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.svg" />
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="./css/styles.css?v=5" />
+  <link rel="stylesheet" href="./css/styles.css?v=6" />
 </head>
 <body>
 
@@ -54,8 +54,12 @@
         </select>
       </div>
 
+      <button id="btn-senior-mode-app" class="btn btn-outline btn-sm senior-mode-btn" type="button" onclick="window.app.toggleSeniorMode()" aria-pressed="false">
+        👴 <span>Senior Mode</span>
+      </button>
+
       <!-- Dark / Light Theme Toggle -->
-      <button id="btn-theme-toggle" class="btn btn-outline btn-sm" type="button" onclick="window.app.toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
+      <button id="btn-theme-toggle" class="btn btn-outline btn-sm hide-in-senior" type="button" onclick="window.app.toggleTheme()" title="Toggle Dark/Light Mode">🌙</button>
 
       <!-- Admin Announcements Bell -->
       <button id="btn-announcements" class="btn btn-outline btn-sm" type="button" onclick="window.app.openModal('announcements-modal')" style="display: none;" title="System Announcements">
@@ -123,7 +127,7 @@
       <span>📋</span>
       <span data-i18n="schedules">Medicine Schedules</span>
     </a>
-    <a href="#" class="nav-link" data-view="ai">
+    <a href="#" class="nav-link hide-in-senior" data-view="ai">
       <span>🤖</span>
       <span data-i18n="aiAssistant">AI Assistant</span>
     </a>
@@ -131,11 +135,11 @@
       <span>📊</span>
       <span data-i18n="history">Adherence History</span>
     </a>
-    <a href="#" class="nav-link" data-view="care">
+    <a href="#" class="nav-link hide-in-senior" data-view="care">
       <span>🧩</span>
       <span data-i18n="careModules">Care Modules</span>
     </a>
-    <a href="#" class="nav-link" data-view="devices">
+    <a href="#" class="nav-link hide-in-senior" data-view="devices">
       <span>⌚</span>
       <span data-i18n="devices">Device Connections</span>
     </a>

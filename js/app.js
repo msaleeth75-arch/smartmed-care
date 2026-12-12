@@ -60,6 +60,9 @@ class SmartMedApp {
       window.storageManager.loadSampleDemoData();
       window.smartUtils.showToast(window.i18n.t('demoDataSuccess', 'Sample residents and schedules loaded!'), 'success');
     }
+    if (params.get('senior') === '1') {
+      this.setElderlyMode(true, true, false);
+    }
 
     // 5. Render initial view & start timers
     this.updateResidentFilters();
@@ -84,7 +87,8 @@ class SmartMedApp {
     window.storageManager.setNamespace(uid);
 
     const care = window.storageManager.getCareSettings();
-    this.setElderlyMode(!!care.elderlyMode, false);
+    const seniorOn = localStorage.getItem('smartmed_senior_mode') === 'true' || !!care.elderlyMode;
+    this.setElderlyMode(seniorOn, false, false);
 
     if (user && user.displayName && user.mode !== 'guest' && window.voiceReminder) {
       if (!localStorage.getItem('smartmed_user_name')) {
@@ -1524,11 +1528,37 @@ class SmartMedApp {
     localStorage.setItem('smartmed_fontsize', size);
   }
 
-  setElderlyMode(enabled, persist = true) {
-    document.body.classList.toggle('elderly-mode', !!enabled);
-    if (persist) {
-      window.storageManager.saveCareSettings({ elderlyMode: !!enabled });
+  setElderlyMode(enabled, persist = true, speak = false) {
+    const on = !!enabled;
+    document.body.classList.toggle('elderly-mode', on);
+    document.body.classList.toggle('senior-high-contrast', on);
+    localStorage.setItem('smartmed_senior_mode', on ? 'true' : 'false');
+
+    const btn = document.getElementById('btn-senior-mode-app');
+    if (btn) {
+      btn.setAttribute('aria-pressed', String(on));
+      btn.classList.toggle('btn-success', on);
+      btn.classList.toggle('btn-outline', !on);
+      btn.innerHTML = on ? '👴 <span>Senior Mode: ON</span>' : '👴 <span>Senior Mode</span>';
     }
+
+    if (persist) {
+      window.storageManager.saveCareSettings({ elderlyMode: on });
+    }
+    if (speak && on && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance('Senior Mode is now on. Buttons and medicine names are larger and voice assistance is ready.');
+        utt.rate = 0.88;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {}
+    }
+  }
+
+  toggleSeniorMode() {
+    const currentlyOn = document.body.classList.contains('elderly-mode');
+    this.setElderlyMode(!currentlyOn, true, true);
+    window.smartUtils.showToast(!currentlyOn ? 'Senior Mode enabled: larger text, high contrast & simple navigation.' : 'Standard view restored.', 'info');
   }
 
   loadDemoData() {

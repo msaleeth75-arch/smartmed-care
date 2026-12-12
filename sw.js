@@ -3,13 +3,13 @@
  * Stale-while-revalidate caching, mobile notification action buttons, and offline support.
  */
 
-const CACHE_NAME = 'smartmed-cache-v5';
+const CACHE_NAME = 'smartmed-cache-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './app.html',
   './admin.html',
-  './css/styles.css',
+  './css/styles.css?v=6',
   './js/utils.js',
   './js/config.example.js',
   './js/i18n.js',
@@ -20,9 +20,15 @@ const ASSETS_TO_CACHE = [
   './js/auth.js',
   './js/storage.js',
   './js/app.js',
+  './js/tutorial-player.js',
+  './media/tutorial-en.vtt',
   './manifest.webmanifest',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
+  './images/hero-family-group.jpg',
+  './images/family-care-parents.jpg',
+  './images/senior-smartphone.jpg',
+  './images/doctor-senior-care.jpg',
   './images/oldage-care-wallpaper.jpg',
   './images/hero-smartmed-3d.jpg',
   './images/devices-alert-3d.jpg'
