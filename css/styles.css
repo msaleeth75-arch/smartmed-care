@@ -818,7 +818,7 @@ body.elderly-mode .hide-xs { display: none; }
 /* ==================== SEPARATE HOME PAGE WALLPAPER HERO ==================== */
 .wallpaper-hero-section {
   position: relative;
-  min-height: 540px;
+  min-height: 580px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -831,7 +831,7 @@ body.elderly-mode .hide-xs { display: none; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: 68% 20%;
   z-index: 0;
 }
 
@@ -841,18 +841,18 @@ body.elderly-mode .hide-xs { display: none; }
   z-index: 1;
   background: linear-gradient(
     95deg,
-    rgba(241, 245, 249, 0.92) 0%,
-    rgba(241, 245, 249, 0.72) 48%,
-    rgba(15, 23, 42, 0.18) 100%
+    rgba(15, 23, 42, 0.62) 0%,
+    rgba(15, 23, 42, 0.28) 46%,
+    rgba(15, 23, 42, 0.04) 100%
   );
 }
 
 [data-theme="dark"] .wallpaper-scrim {
   background: linear-gradient(
     95deg,
-    rgba(7, 17, 32, 0.92) 0%,
-    rgba(7, 17, 32, 0.74) 50%,
-    rgba(7, 17, 32, 0.3) 100%
+    rgba(7, 17, 32, 0.78) 0%,
+    rgba(7, 17, 32, 0.42) 50%,
+    rgba(7, 17, 32, 0.14) 100%
   );
 }
 
@@ -866,10 +866,10 @@ body.elderly-mode .hide-xs { display: none; }
 }
 
 .wallpaper-hero-glass {
-  max-width: 650px;
-  padding: 32px;
+  max-width: 560px;
+  padding: 30px;
   border-radius: var(--radius-lg);
-  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
 }
 
 .wallpaper-trust-strip {
@@ -924,20 +924,34 @@ body.elderly-mode .hide-xs { display: none; }
 }
 
 @media (max-width: 768px) {
-  .wallpaper-hero-section { min-height: 460px; }
-  .wallpaper-hero-glass { padding: 22px; }
+  .wallpaper-hero-section {
+    min-height: auto;
+    flex-direction: column;
+    padding-top: 230px;
+  }
+  .wallpaper-bg-img {
+    height: 280px;
+    bottom: auto;
+    object-position: center 15%;
+  }
+  .wallpaper-hero-inner {
+    padding: 0 14px 22px;
+  }
+  .wallpaper-hero-glass { padding: 20px; max-width: 100%; }
   .wallpaper-scrim {
+    height: 280px;
+    bottom: auto;
     background: linear-gradient(
       180deg,
-      rgba(241, 245, 249, 0.86) 0%,
-      rgba(241, 245, 249, 0.92) 100%
+      rgba(15, 23, 42, 0.05) 0%,
+      rgba(15, 23, 42, 0.45) 100%
     );
   }
   [data-theme="dark"] .wallpaper-scrim {
     background: linear-gradient(
       180deg,
-      rgba(7, 17, 32, 0.82) 0%,
-      rgba(7, 17, 32, 0.92) 100%
+      rgba(7, 17, 32, 0.1) 0%,
+      rgba(7, 17, 32, 0.68) 100%
     );
   }
 }

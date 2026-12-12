@@ -3,7 +3,7 @@
  * Stale-while-revalidate caching, mobile notification action buttons, and offline support.
  */
 
-const CACHE_NAME = 'smartmed-cache-v4';
+const CACHE_NAME = 'smartmed-cache-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -51,6 +51,22 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
 
+  const isHtml = e.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+
+  // Network-first for HTML pages so new deployments show up immediately
+  if (isHtml) {
+    e.respondWith(
+      fetch(e.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+        }
+        return networkResponse;
+      }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((cachedResponse) => {
       const fetchPromise = fetch(e.request).then((networkResponse) => {
@@ -59,7 +75,7 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
         }
         return networkResponse;
-      }).catch(() => cachedResponse || caches.match('./index.html'));
+      }).catch(() => cachedResponse);
 
       return cachedResponse || fetchPromise;
     })
