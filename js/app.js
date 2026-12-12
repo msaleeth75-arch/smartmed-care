@@ -12,7 +12,7 @@ class SmartMedApp {
     this.countdownTimer = null;
     this.nextDueTimestamp = null;
     this.nextDueInfo = null;
-    this.currentView = 'home';
+    this.currentView = 'dashboard';
     this.activeResidentFilter = 'all';
     this.activeStatusFilter = 'all';
     this.searchTerm = '';
@@ -49,11 +49,28 @@ class SmartMedApp {
     this.bindEvents();
     this.updateVoiceStatusBadge();
 
+    // Handle deep links from separate Home page (?view=..., ?demo=1, ?auth=login)
+    const params = new URLSearchParams(window.location.search);
+    const requestedView = params.get('view');
+    const validViews = ['dashboard', 'residents', 'schedules', 'ai', 'history', 'care', 'devices', 'settings'];
+    if (requestedView && validViews.includes(requestedView)) {
+      this.currentView = requestedView;
+    }
+    if (params.get('demo') === '1') {
+      window.storageManager.loadSampleDemoData();
+      window.smartUtils.showToast(window.i18n.t('demoDataSuccess', 'Sample residents and schedules loaded!'), 'success');
+    }
+
     // 5. Render initial view & start timers
     this.updateResidentFilters();
-    this.renderCurrentView();
+    await this.switchView(this.currentView);
     this.startScheduler();
     this.startCountdownTicker();
+
+    const authParam = params.get('auth');
+    if (authParam === 'login' || authParam === 'register') {
+      this.openAuthModal(authParam);
+    }
 
     // 6. Update notification permission UI
     window.notifications.updatePermissionUI();
@@ -1546,7 +1563,7 @@ class SmartMedApp {
 
   // --- EVENT BINDINGS ---
   bindEvents() {
-    document.querySelectorAll('.nav-link').forEach(link => {
+    document.querySelectorAll('.nav-link[data-view]').forEach(link => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
         this.switchView(link.getAttribute('data-view'));

@@ -815,6 +815,133 @@ body.elderly-mode .hide-xs { display: none; }
 .toast-text { flex: 1; }
 .toast-close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.15rem; }
 
+/* ==================== SEPARATE HOME PAGE WALLPAPER HERO ==================== */
+.wallpaper-hero-section {
+  position: relative;
+  min-height: 540px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.wallpaper-bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  z-index: 0;
+}
+
+.wallpaper-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    95deg,
+    rgba(241, 245, 249, 0.92) 0%,
+    rgba(241, 245, 249, 0.72) 48%,
+    rgba(15, 23, 42, 0.18) 100%
+  );
+}
+
+[data-theme="dark"] .wallpaper-scrim {
+  background: linear-gradient(
+    95deg,
+    rgba(7, 17, 32, 0.92) 0%,
+    rgba(7, 17, 32, 0.74) 50%,
+    rgba(7, 17, 32, 0.3) 100%
+  );
+}
+
+.wallpaper-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+.wallpaper-hero-glass {
+  max-width: 650px;
+  padding: 32px;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.22);
+}
+
+.wallpaper-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.hero-subdisplay-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.home-card-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.home-footer {
+  margin-top: 32px;
+  padding: 18px 22px;
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-footer-links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.home-footer-links a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.home-footer-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .wallpaper-hero-section { min-height: 460px; }
+  .wallpaper-hero-glass { padding: 22px; }
+  .wallpaper-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(241, 245, 249, 0.86) 0%,
+      rgba(241, 245, 249, 0.92) 100%
+    );
+  }
+  [data-theme="dark"] .wallpaper-scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(7, 17, 32, 0.82) 0%,
+      rgba(7, 17, 32, 0.92) 100%
+    );
+  }
+}
+
 /* ==================== HOME PAGE & 3D SHOWCASE ==================== */
 .hero-landing-card {
   display: grid;

@@ -3,10 +3,11 @@
  * Stale-while-revalidate caching, mobile notification action buttons, and offline support.
  */
 
-const CACHE_NAME = 'smartmed-cache-v3';
+const CACHE_NAME = 'smartmed-cache-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './app.html',
   './admin.html',
   './css/styles.css',
   './js/utils.js',
@@ -22,6 +23,7 @@ const ASSETS_TO_CACHE = [
   './manifest.webmanifest',
   './icons/icon-192.svg',
   './icons/icon-512.svg',
+  './images/oldage-care-wallpaper.jpg',
   './images/hero-smartmed-3d.jpg',
   './images/devices-alert-3d.jpg'
 ];
