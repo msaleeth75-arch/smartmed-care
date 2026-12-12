@@ -1,9 +1,9 @@
 /**
- * SmartMed Care - Service Worker (v2)
- * Stale-while-revalidate asset caching, offline fallback, and push notification handling.
+ * SmartMed Care - Service Worker (v3)
+ * Stale-while-revalidate caching, mobile notification action buttons, and offline support.
  */
 
-const CACHE_NAME = 'smartmed-cache-v2';
+const CACHE_NAME = 'smartmed-cache-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -21,12 +21,16 @@ const ASSETS_TO_CACHE = [
   './js/app.js',
   './manifest.webmanifest',
   './icons/icon-192.svg',
-  './icons/icon-512.svg'
+  './icons/icon-512.svg',
+  './images/hero-smartmed-3d.jpg',
+  './images/devices-alert-3d.jpg'
 ];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(ASSETS_TO_CACHE.map((url) => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });
@@ -43,8 +47,6 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-
-  // Never cache external Firebase/API calls in SW asset cache
   if (url.origin !== self.location.origin) return;
 
   e.respondWith(
@@ -65,11 +67,7 @@ self.addEventListener('fetch', (e) => {
 self.addEventListener('push', (e) => {
   let data = { title: 'SmartMed Reminder', body: 'Time to check medicine schedule!' };
   if (e.data) {
-    try {
-      data = e.data.json();
-    } catch (err) {
-      data.body = e.data.text();
-    }
+    try { data = e.data.json(); } catch (err) { data.body = e.data.text(); }
   }
 
   e.waitUntil(
@@ -77,21 +75,37 @@ self.addEventListener('push', (e) => {
       body: data.body,
       icon: './icons/icon-192.svg',
       badge: './icons/icon-192.svg',
-      vibrate: [500, 250, 500, 250, 500],
+      vibrate: [500, 200, 500, 200, 600],
       requireInteraction: true,
+      renotify: true,
+      silent: false,
+      actions: [
+        { action: 'taken', title: '✅ Mark Taken' },
+        { action: 'snooze', title: '⏳ Snooze 5m' }
+      ],
       data: data.data || {}
     })
   );
 });
 
 self.addEventListener('notificationclick', (e) => {
+  const notifData = e.notification.data || {};
+  const action = e.action || 'open';
   e.notification.close();
+
   e.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url && 'focus' in client) return client.focus();
+        if (client.url && 'focus' in client) {
+          if (action === 'taken' || action === 'snooze') {
+            client.postMessage({ type: 'NOTIFICATION_ACTION', action, ...notifData });
+          }
+          return client.focus();
+        }
       }
-      if (clients.openWindow) return clients.openWindow('./index.html');
+      if (clients.openWindow) {
+        return clients.openWindow('./index.html');
+      }
     })
   );
 });

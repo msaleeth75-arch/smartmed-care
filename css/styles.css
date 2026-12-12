@@ -815,6 +815,245 @@ body.elderly-mode .hide-xs { display: none; }
 .toast-text { flex: 1; }
 .toast-close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.15rem; }
 
+/* ==================== HOME PAGE & 3D SHOWCASE ==================== */
+.hero-landing-card {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 28px;
+  align-items: center;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.1) 0%, rgba(16, 185, 129, 0.08) 100%), var(--glass-bg);
+  margin-bottom: 24px;
+}
+
+.hero-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.84rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(2, 132, 199, 0.24);
+}
+
+.hero-display-title {
+  font-size: clamp(1.65rem, 3.2vw, 2.4rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  margin-bottom: 12px;
+}
+
+.hero-lead {
+  color: var(--text-muted);
+  font-size: 1rem;
+  margin-bottom: 18px;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.mobile-alarm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.home-telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tele-stat {
+  background: var(--surface-muted);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.tele-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+.tele-val { font-size: 1.25rem; font-weight: 900; color: var(--text-main); font-variant-numeric: tabular-nums; }
+
+.hero-visual-col { perspective: 1200px; }
+
+.hero-stage-3d {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: visible;
+  transform-style: preserve-3d;
+  transition: transform 0.2s ease-out;
+}
+
+.hero-3d-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 22px 44px -12px rgba(2, 132, 199, 0.35), 0 8px 18px rgba(15, 23, 42, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.float-badge-3d {
+  position: absolute;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+  transform: translateZ(26px);
+  animation: float3d 4.2s ease-in-out infinite;
+}
+
+.badge-top-left { top: 12px; left: 12px; }
+.badge-bottom-right { bottom: 12px; right: 12px; animation-delay: 1.6s; }
+
+@keyframes float3d {
+  0%, 100% { transform: translateZ(26px) translateY(0); }
+  50% { transform: translateZ(26px) translateY(-5px); }
+}
+
+.home-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.home-section-head h3 { font-size: 1.3rem; font-weight: 800; color: var(--text-main); }
+
+/* 3D Smart Pillbox Compartments */
+.pillbox-grid-3d {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.pillbox-pod-3d {
+  border-radius: var(--radius-md);
+  padding: 18px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transform-style: preserve-3d;
+}
+
+.pillbox-pod-3d:hover { box-shadow: var(--shadow-lg); }
+.pod-3d-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.pod-icon { font-size: 1.7rem; }
+.pillbox-pod-3d h4 { font-size: 1.08rem; font-weight: 800; color: var(--text-main); }
+.pod-med-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
+.pod-med-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  background: var(--surface-muted);
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+.pod-med-row.is-done { opacity: 0.72; text-decoration: line-through; }
+
+/* Spotlight & Future Cards */
+.spotlight-card {
+  display: grid;
+  grid-template-columns: 0.9fr 1.2fr;
+  gap: 22px;
+  align-items: center;
+  padding: 22px;
+  border-radius: var(--radius-lg);
+}
+
+.spotlight-3d-img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  display: block;
+  box-shadow: var(--shadow-md);
+}
+
+.spotlight-body h3 { font-size: 1.35rem; font-weight: 800; color: var(--text-main); margin: 8px 0; }
+
+.spotlight-mini {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.devices-banner-img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  display: block;
+  box-shadow: var(--shadow-sm);
+}
+
+.future-grid-3d {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.future-card-3d {
+  border-radius: var(--radius-md);
+  padding: 20px;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.future-card-3d:hover { box-shadow: var(--shadow-lg); }
+.future-icon-3d {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  margin-bottom: 10px;
+}
+.future-card-3d h4 { font-size: 1.08rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; }
+
+.dashboard-mobile-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+
+@media (max-width: 900px) {
+  .hero-landing-card, .spotlight-card, .spotlight-mini { grid-template-columns: 1fr; }
+  .home-telemetry-strip { grid-template-columns: 1fr; }
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
   .app-header { padding: 10px 12px; }

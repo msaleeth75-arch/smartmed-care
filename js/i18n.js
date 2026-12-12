@@ -2458,6 +2458,11 @@ const TRANSLATIONS = {
 
 const EXTRA_TRANSLATIONS = {
   en: {
+    homeNav: "Home",
+    heroBadge: "AI-Powered Multilingual Medicine Care",
+    heroTitle: "Smart, Reliable Medicine Care for Every Generation",
+    heroSubtitle: "Manage daily prescriptions, mobile & smartwatch reminders, multilingual spoken alarms, and AI schedule safety checks in one ultra-fast platform.",
+    openDashboardBtn: "Open Today's Schedule",
     aiAssistant: "AI Assistant",
     careModules: "Care Modules",
     signInBtn: "Sign In",
@@ -2480,6 +2485,11 @@ const EXTRA_TRANSLATIONS = {
     continueGuest: "Continue as Guest"
   },
   kn: {
+    homeNav: "ಮುಖಪುಟ",
+    heroBadge: "AI ಚಾಲಿತ ಬಹುಭಾಷಾ ಔಷಧಿ ಆರೈಕೆ",
+    heroTitle: "ಪ್ರತಿ ಪೀಳಿಗೆಗೂ ಸ್ಮಾರ್ಟ್ ಮತ್ತು ವಿಶ್ವಾಸಾರ್ಹ ಔಷಧಿ ಆರೈಕೆ",
+    heroSubtitle: "ದೈನಂದಿನ ಔಷಧಿ ವೇಳಾಪಟ್ಟಿ, ಮೊಬೈಲ್ ಮತ್ತು ಸ್ಮಾರ್ಟ್‌ವಾಚ್ ಎಚ್ಚರಿಕೆಗಳು, ಬಹುಭಾಷಾ ಧ್ವನಿ ಜ್ಞಾಪನೆಗಳು ಮತ್ತು AI ಸುರಕ್ಷತಾ ಪರಿಶೀಲನೆಗಳನ್ನು ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ ನಿರ್ವಹಿಸಿ.",
+    openDashboardBtn: "ಇಂದಿನ ವೇಳಾಪಟ್ಟಿ ತೆರೆಯಿರಿ",
     aiAssistant: "AI ಸಹಾಯಕ",
     careModules: "ಆರೈಕೆ ಮಾಡ್ಯೂಲ್‌ಗಳು",
     signInBtn: "ಲಾಗಿನ್ ಮಾಡಿ",
@@ -2502,6 +2512,11 @@ const EXTRA_TRANSLATIONS = {
     continueGuest: "ಅತಿಥಿಯಾಗಿ ಮುಂದುವರಿಯಿರಿ"
   },
   hi: {
+    homeNav: "होम",
+    heroBadge: "AI-संचालित बहुभाषी दवा देखभाल",
+    heroTitle: "हर पीढ़ी के लिए स्मार्ट और विश्वसनीय दवा देखभाल",
+    heroSubtitle: "दैनिक दवा समय-सारिणी, मोबाइल व स्मार्टवॉच अलर्ट, बहुभाषी वॉइस रिमाइंडर और AI सुरक्षा जांच एक ही तेज़ प्लेटफॉर्म पर।",
+    openDashboardBtn: "आज की अनुसूची खोलें",
     aiAssistant: "AI सहायक",
     careModules: "केयर मॉड्यूल",
     signInBtn: "लॉग इन करें",
@@ -2524,6 +2539,7 @@ const EXTRA_TRANSLATIONS = {
     continueGuest: "गेस्ट के रूप में जारी रखें"
   },
   ml: {
+    homeNav: "ഹോം",
     aiAssistant: "AI സഹായി",
     careModules: "കെയർ മൊഡ്യൂളുകൾ",
     signInBtn: "സൈൻ ഇൻ",
@@ -2546,6 +2562,7 @@ const EXTRA_TRANSLATIONS = {
     continueGuest: "ഗസ്റ്റായി തുടരുക"
   },
   ta: {
+    homeNav: "முகப்பு",
     aiAssistant: "AI உதவியாளர்",
     careModules: "பராமரிப்பு தொகுதிகள்",
     signInBtn: "உள்நுழைக",
@@ -2568,6 +2585,7 @@ const EXTRA_TRANSLATIONS = {
     continueGuest: "விருந்தினராகத் தொடரவும்"
   },
   ar: {
+    homeNav: "الرئيسية",
     aiAssistant: "المساعد الذكي",
     careModules: "وحدات الرعاية",
     signInBtn: "تسجيل الدخول",
@@ -2590,6 +2608,7 @@ const EXTRA_TRANSLATIONS = {
     continueGuest: "المتابعة كضيف"
   },
   ur: {
+    homeNav: "ہوم",
     aiAssistant: "AI اسسٹنٹ",
     careModules: "کیئر ماڈیولز",
     signInBtn: "سائن ان کریں",

@@ -12,7 +12,7 @@ class SmartMedApp {
     this.countdownTimer = null;
     this.nextDueTimestamp = null;
     this.nextDueInfo = null;
-    this.currentView = 'dashboard';
+    this.currentView = 'home';
     this.activeResidentFilter = 'all';
     this.activeStatusFilter = 'all';
     this.searchTerm = '';
@@ -162,6 +162,9 @@ class SmartMedApp {
 
   async renderCurrentView() {
     switch (this.currentView) {
+      case 'home':
+        this.renderHomeView();
+        break;
       case 'dashboard':
         this.renderDashboard();
         break;
@@ -298,6 +301,12 @@ class SmartMedApp {
     } : null;
     this.updateCountdownDisplay();
 
+    // Update Home quick-stats if present
+    const homeCount = document.getElementById('home-stat-doses');
+    const homeAdh = document.getElementById('home-stat-adherence');
+    if (homeCount) homeCount.textContent = String(allTodayDoses.length);
+    if (homeAdh) homeAdh.textContent = `${adherencePct}%`;
+
     // Update KPI cards from unfiltered today doses
     const totalDoses = allTodayDoses.length;
     const takenDoses = allTodayDoses.filter(d => d.status === 'taken').length;
@@ -433,22 +442,142 @@ class SmartMedApp {
   updateCountdownDisplay() {
     const timerEl = document.getElementById('next-reminder-countdown');
     const detailEl = document.getElementById('next-reminder-detail');
-    if (!timerEl || !detailEl) return;
+    const homeTimerEl = document.getElementById('home-next-countdown');
+    const homeDetailEl = document.getElementById('home-next-detail');
 
-    if (!this.nextDueTimestamp || !this.nextDueInfo) {
-      timerEl.textContent = '--:--:--';
-      detailEl.textContent = window.i18n.t('noUpcomingToday', 'No remaining pending doses today');
-      return;
+    const text = (!this.nextDueTimestamp || !this.nextDueInfo)
+      ? '--:--:--'
+      : (() => {
+          const diffMs = Math.max(0, this.nextDueTimestamp - Date.now());
+          const totalSec = Math.floor(diffMs / 1000);
+          const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+          const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+          const secs = String(totalSec % 60).padStart(2, '0');
+          return diffMs === 0 ? 'DUE NOW' : `${hrs}:${mins}:${secs}`;
+        })();
+
+    const subText = (!this.nextDueTimestamp || !this.nextDueInfo)
+      ? window.i18n.t('noUpcomingToday', 'No remaining pending doses today')
+      : `${this.nextDueInfo.med} (${this.nextDueInfo.dosage}) • ${this.nextDueInfo.resident} at ${this.nextDueInfo.timeStr}`;
+
+    if (timerEl) timerEl.textContent = text;
+    if (detailEl) detailEl.textContent = subText;
+    if (homeTimerEl) homeTimerEl.textContent = text;
+    if (homeDetailEl) homeDetailEl.textContent = subText;
+  }
+
+  renderHomeView() {
+    // Ensure countdown & today's data are computed cleanly
+    this.renderDashboard();
+    this.updateMobileAlarmPill();
+
+    const podsContainer = document.getElementById('home-3d-pillbox-pods');
+    if (!podsContainer) return;
+
+    const esc = window.smartUtils.escapeHTML;
+    const schedules = window.storageManager.getSchedules();
+    const history = window.storageManager.getHistory();
+    const now = new Date();
+    const todayStr = window.smartUtils.getLocalDateStr(now);
+
+    const pods = [
+      { key: 'morning', icon: '🌅', title: window.i18n.t('morning', 'Morning'), range: '05:00 – 11:59', check: h => h >= 5 && h < 12, items: [] },
+      { key: 'afternoon', icon: '☀️', title: window.i18n.t('afternoon', 'Afternoon'), range: '12:00 – 16:59', check: h => h >= 12 && h < 17, items: [] },
+      { key: 'evening', icon: '🌇', title: window.i18n.t('evening', 'Evening'), range: '17:00 – 20:59', check: h => h >= 17 && h < 21, items: [] },
+      { key: 'night', icon: '🌙', title: window.i18n.t('night', 'Night'), range: '21:00 – 04:59', check: h => h >= 21 || h < 5, items: [] }
+    ];
+
+    schedules.forEach(sch => {
+      if (!this._isScheduleActiveOnDate(sch, now)) return;
+      (sch.times || []).forEach(t => {
+        const hour = parseInt(t.split(':')[0], 10);
+        const pod = pods.find(p => p.check(hour));
+        if (!pod) return;
+        const taken = history.some(h =>
+          h.scheduleId === sch.id &&
+          h.scheduledTime === t &&
+          window.storageManager._localDateFromISO(h.timestamp) === todayStr &&
+          h.action === 'taken'
+        );
+        pod.items.push({ med: sch.medicineName, dosage: sch.dosage, time: t, taken });
+      });
+    });
+
+    podsContainer.innerHTML = pods.map(p => {
+      const doneCount = p.items.filter(i => i.taken).length;
+      return `
+        <div class="pillbox-pod-3d tilt-3d glass-card" onclick="window.app.switchView('dashboard')" role="button" tabindex="0">
+          <div class="pod-3d-top">
+            <span class="pod-icon">${p.icon}</span>
+            <span class="status-badge ${p.items.length > 0 && doneCount === p.items.length ? 'badge-active' : 'badge-neutral'}">
+              ${doneCount}/${p.items.length} Done
+            </span>
+          </div>
+          <h4>${esc(p.title)}</h4>
+          <small class="muted-text">${p.range}</small>
+          <div class="pod-med-list">
+            ${p.items.length === 0
+              ? `<span class="muted-text">No doses</span>`
+              : p.items.slice(0, 3).map(it => `
+                  <div class="pod-med-row ${it.taken ? 'is-done' : ''}">
+                    <span>${it.taken ? '✅' : '💊'} ${esc(it.med)}</span>
+                    <small>${esc(it.time)}</small>
+                  </div>
+                `).join('')
+            }
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async armMobileAlarm() {
+    const audioOk = await window.alarmAudio.unlockMobileAudio(true);
+    let perm = window.notifications.getPermissionStatus();
+    if (perm === 'default') {
+      perm = await window.notifications.requestPermission();
     }
+    if (audioOk) {
+      window.alarmAudio.playToneBurst();
+      window.alarmAudio.triggerVibration([200, 100, 200]);
+    }
+    this.updateMobileAlarmPill();
+    if (perm === 'granted' && audioOk) {
+      window.smartUtils.showToast('Mobile alarm audio, vibration, and notifications are armed!', 'success');
+    } else if (audioOk) {
+      window.smartUtils.showToast('Audio armed! Allow browser notifications for lock-screen alerts.', 'warning');
+    }
+  }
 
-    const diffMs = Math.max(0, this.nextDueTimestamp - Date.now());
-    const totalSec = Math.floor(diffMs / 1000);
-    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-    const secs = String(totalSec % 60).padStart(2, '0');
+  async toggleWakeLock() {
+    if (window.alarmAudio.isWakeLockActive()) {
+      await window.alarmAudio.releaseWakeLock();
+      window.smartUtils.showToast('Screen Wake Lock turned off.', 'info');
+    } else {
+      const ok = await window.alarmAudio.requestWakeLock();
+      if (ok) {
+        window.smartUtils.showToast('Screen Wake Lock active — screen stays awake for reliable alarms.', 'success');
+      } else {
+        window.smartUtils.showToast('Screen Wake Lock is not supported or blocked in this browser.', 'warning');
+      }
+    }
+    this.updateMobileAlarmPill();
+  }
 
-    timerEl.textContent = diffMs === 0 ? 'DUE NOW' : `${hrs}:${mins}:${secs}`;
-    detailEl.textContent = `${this.nextDueInfo.med} (${this.nextDueInfo.dosage}) • ${this.nextDueInfo.resident} at ${this.nextDueInfo.timeStr}`;
+  updateMobileAlarmPill() {
+    const armBtn = document.getElementById('btn-arm-mobile-alarm');
+    const wakeBtn = document.getElementById('btn-wake-lock-toggle');
+    if (armBtn) {
+      const permOk = window.notifications && window.notifications.getPermissionStatus() === 'granted';
+      const armed = window.alarmAudio && window.alarmAudio.isMobileArmed;
+      armBtn.className = `btn btn-sm ${armed && permOk ? 'btn-success' : 'btn-warning'}`;
+      armBtn.innerHTML = armed && permOk ? '🔔 Mobile Alarm Armed' : '🔕 Tap to Arm Mobile Alarm';
+    }
+    if (wakeBtn) {
+      const active = window.alarmAudio && window.alarmAudio.isWakeLockActive();
+      wakeBtn.className = `btn btn-sm ${active ? 'btn-primary' : 'btn-outline'}`;
+      wakeBtn.textContent = active ? '☀️ Screen Awake: ON' : '🌙 Keep Screen Awake';
+    }
   }
 
   getTimePeriod(timeStr) {
@@ -840,13 +969,16 @@ class SmartMedApp {
 
   tickScheduler() {
     const now = new Date();
+    const nowTotalMins = now.getHours() * 60 + now.getMinutes();
     const currentH = String(now.getHours()).padStart(2, '0');
     const currentM = String(now.getMinutes()).padStart(2, '0');
     const currentTimeStr = `${currentH}:${currentM}`;
     const todayStr = window.smartUtils.getLocalDateStr(now);
 
-    // 1. Check snoozed doses
-    const dueSnoozeIdx = this.snoozedDoses.findIndex(s => s.snoozeUntil <= currentTimeStr);
+    // 1. Check snoozed doses (uses timestamp if present so midnight wrap is safe)
+    const dueSnoozeIdx = this.snoozedDoses.findIndex(s =>
+      s.snoozeAtTs ? s.snoozeAtTs <= Date.now() : s.snoozeUntil <= currentTimeStr
+    );
     if (dueSnoozeIdx >= 0) {
       const snoozedItem = this.snoozedDoses.splice(dueSnoozeIdx, 1)[0];
       const schedule = window.storageManager.getScheduleById(snoozedItem.scheduleId);
@@ -856,7 +988,7 @@ class SmartMedApp {
       }
     }
 
-    // 2. Check scheduled doses
+    // 2. Check scheduled doses with a 30-minute mobile background catch-up window
     const schedules = window.storageManager.getSchedules();
     const history = window.storageManager.getHistory();
 
@@ -864,7 +996,12 @@ class SmartMedApp {
       if (!this._isScheduleActiveOnDate(schedule, now)) continue;
 
       for (const timeStr of (schedule.times || [])) {
-        if (timeStr === currentTimeStr) {
+        const [sh, sm] = timeStr.split(':').map(Number);
+        const schedTotalMins = sh * 60 + sm;
+        const diffMins = nowTotalMins - schedTotalMins;
+
+        // Fire at exact minute OR catch up if mobile browser throttled JS timer up to 30 mins
+        if (diffMins >= 0 && diffMins <= 30) {
           const uniqueKey = `${schedule.id}_${todayStr}_${timeStr}`;
           const alreadyHandled = history.some(h =>
             h.scheduleId === schedule.id &&
@@ -884,6 +1021,8 @@ class SmartMedApp {
 
     if (this.currentView === 'dashboard') {
       this.renderDashboard();
+    } else if (this.currentView === 'home') {
+      this.renderHomeView();
     }
   }
 
@@ -978,11 +1117,12 @@ class SmartMedApp {
     if (window.voiceReminder) window.voiceReminder.stopSpeaking();
 
     const now = new Date();
+    const snoozeAtTs = now.getTime() + snoozeMins * 60000;
     now.setMinutes(now.getMinutes() + snoozeMins);
     const snoozeUntil = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const doseKey = `${schedule.id}_${window.smartUtils.getLocalDateStr()}_${timeStr}`;
 
-    this.snoozedDoses.push({ doseKey, scheduleId: schedule.id, scheduledTime: timeStr, snoozeUntil });
+    this.snoozedDoses.push({ doseKey, scheduleId: schedule.id, scheduledTime: timeStr, snoozeUntil, snoozeAtTs });
 
     window.storageManager.recordDoseAction({
       scheduleId: schedule.id,
@@ -1062,11 +1202,12 @@ class SmartMedApp {
 
     const snoozeMins = parseInt(localStorage.getItem('smartmed_snooze_mins') || '10', 10);
     const now = new Date();
+    const snoozeAtTs = now.getTime() + snoozeMins * 60000;
     now.setMinutes(now.getMinutes() + snoozeMins);
     const snoozeUntil = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     const doseKey = `${schedule.id}_${window.smartUtils.getLocalDateStr()}_${timeStr}`;
 
-    this.snoozedDoses.push({ doseKey, scheduleId: schedule.id, scheduledTime: timeStr, snoozeUntil });
+    this.snoozedDoses.push({ doseKey, scheduleId: schedule.id, scheduledTime: timeStr, snoozeUntil, snoozeAtTs });
     this.renderDashboard();
     window.smartUtils.showToast(`Snoozed until ${snoozeUntil}.`, 'info');
   }
@@ -1605,14 +1746,59 @@ class SmartMedApp {
       });
     }
 
-    // Unlock Web Audio Context on first user interaction
+    // Mobile-resilient audio unlock + foreground wake-up catch-up
     const unlockAudio = () => {
-      window.alarmAudio.initAudioContext();
-      document.removeEventListener('click', unlockAudio);
-      document.removeEventListener('touchstart', unlockAudio);
+      window.alarmAudio.unlockMobileAudio(false);
+      this.updateMobileAlarmPill();
     };
-    document.addEventListener('click', unlockAudio);
-    document.addEventListener('touchstart', unlockAudio);
+    document.addEventListener('pointerdown', unlockAudio, { passive: true });
+    document.addEventListener('touchstart', unlockAudio, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        window.alarmAudio.initAudioContext();
+        if (window.alarmAudio.wakeLockPreferred && !window.alarmAudio.isWakeLockActive()) {
+          window.alarmAudio.requestWakeLock();
+        }
+        this.tickScheduler();
+        this.updateMobileAlarmPill();
+      }
+    });
+    window.addEventListener('focus', () => this.tickScheduler());
+    window.addEventListener('smartmed:mobileAudioArmed', () => this.updateMobileAlarmPill());
+    window.addEventListener('smartmed:wakeLockChanged', () => this.updateMobileAlarmPill());
+
+    // Handle action buttons tapped directly on mobile lock-screen notifications
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (!msg || msg.type !== 'NOTIFICATION_ACTION') return;
+        if (msg.action === 'taken' && msg.scheduleId && msg.timeStr) {
+          this.markDoseTaken(msg.scheduleId, msg.timeStr);
+        } else if (msg.action === 'snooze' && msg.scheduleId && msg.timeStr) {
+          this.snoozeDose(msg.scheduleId, msg.timeStr);
+        }
+      });
+    }
+
+    // Subtle GPU 3D tilt on pointer-capable devices
+    if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && window.matchMedia('(hover: hover)').matches) {
+      document.addEventListener('mousemove', (e) => {
+        const card = e.target.closest('.tilt-3d');
+        document.querySelectorAll('.tilt-3d[data-tilted="1"]').forEach(el => {
+          if (el !== card) {
+            el.style.transform = '';
+            el.removeAttribute('data-tilted');
+          }
+        });
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.setAttribute('data-tilted', '1');
+        card.style.transform = `perspective(900px) rotateX(${(-y * 6).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-3px)`;
+      }, { passive: true });
+    }
   }
 }
 

@@ -84,10 +84,15 @@ class NotificationManager {
             tag,
             renotify: true,
             requireInteraction: true,
-            vibrate: [500, 250, 500, 250, 500],
+            silent: false,
+            vibrate: [500, 200, 500, 200, 600],
+            actions: [
+              { action: 'taken', title: '✅ Mark Taken' },
+              { action: 'snooze', title: '⏳ Snooze 5m' }
+            ],
             data
           });
-        });
+        }).catch(() => {});
         return true;
       }
 
@@ -97,6 +102,7 @@ class NotificationManager {
         tag,
         renotify: true,
         requireInteraction: true,
+        silent: false,
         data
       });
 

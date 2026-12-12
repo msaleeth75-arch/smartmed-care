@@ -107,7 +107,11 @@
 
   <!-- Main Navigation Tabs -->
   <nav class="app-nav" aria-label="Main Navigation">
-    <a href="#" class="nav-link active" data-view="dashboard">
+    <a href="#" class="nav-link active" data-view="home">
+      <span>🏠</span>
+      <span data-i18n="homeNav">Home</span>
+    </a>
+    <a href="#" class="nav-link" data-view="dashboard">
       <span>📅</span>
       <span data-i18n="dashboard">Today's Schedule</span>
     </a>
@@ -144,8 +148,133 @@
   <!-- Main Container -->
   <main class="main-content">
 
+    <!-- VIEW 0: PREMIUM 3D HOME PAGE -->
+    <section id="view-home" class="view-section active-view">
+      <!-- Hero Showcase -->
+      <div class="hero-landing-card glass-card">
+        <div class="hero-copy-col">
+          <div class="hero-pill-badge">✨ <span data-i18n="heroBadge">AI-Powered Multilingual Medicine Care</span></div>
+          <h2 class="hero-display-title" data-i18n="heroTitle">Smart, Reliable Medicine Care for Every Generation</h2>
+          <p class="hero-lead" data-i18n="heroSubtitle">
+            Manage daily prescriptions, mobile &amp; smartwatch reminders, multilingual spoken alarms, and AI schedule safety checks in one ultra-fast platform.
+          </p>
+
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary btn-lg" onclick="window.app.switchView('dashboard')">
+              📅 <span data-i18n="openDashboardBtn">Open Today's Schedule</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="window.app.loadDemoData()">
+              ⚡ <span data-i18n="demoData">Load Sample Demo Data</span>
+            </button>
+          </div>
+
+          <!-- Mobile Alarm & Screen Wake Lock Bar -->
+          <div class="mobile-alarm-bar">
+            <button id="btn-arm-mobile-alarm" type="button" class="btn btn-sm btn-warning" onclick="window.app.armMobileAlarm()">
+              🔕 Tap to Arm Mobile Alarm
+            </button>
+            <button id="btn-wake-lock-toggle" type="button" class="btn btn-sm btn-outline" onclick="window.app.toggleWakeLock()">
+              🌙 Keep Screen Awake
+            </button>
+          </div>
+
+          <!-- Live Quick Telemetry Strip -->
+          <div class="home-telemetry-strip">
+            <div class="tele-stat">
+              <span class="tele-label" data-i18n="todayDoses">Today's Doses</span>
+              <strong id="home-stat-doses" class="tele-val">0</strong>
+            </div>
+            <div class="tele-stat">
+              <span class="tele-label" data-i18n="dailyAdherence">Daily Adherence</span>
+              <strong id="home-stat-adherence" class="tele-val">100%</strong>
+            </div>
+            <div class="tele-stat tele-wide">
+              <span class="tele-label" data-i18n="nextReminderLabel">Next Reminder</span>
+              <strong id="home-next-countdown" class="tele-val">--:--:--</strong>
+              <small id="home-next-detail" class="muted-text" data-i18n="noUpcomingToday">No remaining pending doses today</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Perspective Studio Visual -->
+        <div class="hero-visual-col">
+          <div class="hero-stage-3d tilt-3d">
+            <img src="./images/hero-smartmed-3d.jpg" alt="SmartMed Care 3D Smart Pill Organizer, Mobile Schedule, and Smartwatch Alert" width="1100" height="619" class="hero-3d-img" />
+            <div class="float-badge-3d badge-top-left">🔊 Voice Alerts Active</div>
+            <div class="float-badge-3d badge-bottom-right">🛡️ AI Conflict Shield</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3D Smart Pillbox Compartments -->
+      <div class="home-section-head">
+        <div>
+          <h3>🧊 Interactive 3D Smart Pillbox Overview</h3>
+          <p class="muted-text">Live daily medicine compartments grouped by Morning, Afternoon, Evening, and Night.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="window.app.openScheduleModal()">+ <span data-i18n="addSchedule">Add Schedule</span></button>
+      </div>
+      <div id="home-3d-pillbox-pods" class="pillbox-grid-3d"></div>
+
+      <!-- Mobile Alarm Fix & Smartwatch Sync Spotlight -->
+      <div class="spotlight-card glass-card">
+        <div class="spotlight-media">
+          <img src="./images/devices-alert-3d.jpg" alt="Smartphone and Smartwatch Medicine Notification Sync" width="960" height="720" loading="lazy" class="spotlight-3d-img" />
+        </div>
+        <div class="spotlight-body">
+          <span class="status-badge badge-active">Mobile Alarm Engine Upgraded</span>
+          <h3>📱 Reliable Phone Alarms &amp; Smartwatch Forwarding</h3>
+          <p class="muted-text">
+            Mobile browsers throttle background timers when screens dim. SmartMed Care now uses a <strong>30-minute catch-up scheduler</strong>, <strong>dual Web Audio + in-memory WAV playback</strong> for iOS &amp; Android, <strong>Screen Wake Lock</strong>, and instant foreground wake-up checks—plus notification forwarding to Noise, Apple Watch, and Wear OS.
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.app.armMobileAlarm()">🔔 Arm Phone Alarm Now</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.app.switchView('devices')">⌚ Setup Smartwatch</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Future 3D Healthcare Platform Capabilities -->
+      <div class="home-section-head" style="margin-top: 26px;">
+        <div>
+          <h3>🚀 Next-Generation Care Platform</h3>
+          <p class="muted-text">Explore modular capabilities built for individuals, families, and senior care facilities.</p>
+        </div>
+      </div>
+      <div class="future-grid-3d">
+        <div class="future-card-3d tilt-3d glass-card" onclick="window.app.switchView('ai')" role="button" tabindex="0">
+          <div class="future-icon-3d">🤖</div>
+          <h4>AI Schedule Assistant</h4>
+          <p class="muted-text">Meal-aligned dosing slots, conflict warnings, missed-dose patterns, and daily care routines.</p>
+        </div>
+        <div class="future-card-3d tilt-3d glass-card" onclick="window.app.switchView('settings')" role="button" tabindex="0">
+          <div class="future-icon-3d">🗣️</div>
+          <h4>17-Language Voice Care</h4>
+          <p class="muted-text">Spoken alerts in English, Kannada, Hindi, Malayalam, Tamil, Arabic (RTL), Urdu (RTL), and more.</p>
+        </div>
+        <div class="future-card-3d tilt-3d glass-card" onclick="window.app.switchView('care')" role="button" tabindex="0">
+          <div class="future-icon-3d">👨‍👩‍👧</div>
+          <h4>Family &amp; Elderly Mode</h4>
+          <p class="muted-text">Permissioned caregiver access, simplified high-contrast view, stock/expiry alerts, and doctor visits.</p>
+        </div>
+        <div class="future-card-3d tilt-3d glass-card" onclick="window.app.switchView('history')" role="button" tabindex="0">
+          <div class="future-icon-3d">📈</div>
+          <h4>Weekly &amp; PDF Reports</h4>
+          <p class="muted-text">7-day SVG charts, 30-day adherence heatmaps, CSV export, JSON backup, and print-ready PDFs.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- VIEW 1: TODAY'S SCHEDULE (SMART DASHBOARD) -->
-    <section id="view-dashboard" class="view-section active-view">
+    <section id="view-dashboard" class="view-section">
+      <!-- Quick Mobile Alarm Arm Strip on Dashboard -->
+      <div class="dashboard-mobile-strip glass-card">
+        <span class="muted-text">📱 Using on a phone? Tap once to arm audio &amp; wake-up alerts:</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-warning" onclick="window.app.armMobileAlarm()">🔔 Arm Mobile Alarm</button>
+          <button type="button" class="btn btn-sm btn-outline" onclick="window.notifications.sendTestNotification()">🔊 Test Alert</button>
+        </div>
+      </div>
       <!-- Urgent Overdue Banner -->
       <div id="overdue-alert-banner" class="urgent-banner" style="display: none;">
         <span style="font-size: 1.8rem;">🚨</span>
@@ -310,11 +439,20 @@
 
       <!-- Live Browser & Push Capability Probe -->
       <div class="guide-card glass-card" style="margin-top: 0; margin-bottom: 18px;">
-        <h3>📡 Live Device &amp; Notification API Status</h3>
-        <p class="muted-text" style="margin-bottom: 12px;">
-          Real-time capability check for this browser. Smartwatches receive alerts only through smartphone companion notification forwarding—browsers cannot read direct watch Bluetooth battery/pairing without a native app.
-        </p>
-        <div id="device-capabilities-matrix" class="caps-grid"></div>
+        <div class="spotlight-mini">
+          <img src="./images/devices-alert-3d.jpg" alt="Mobile and Smartwatch Sync" width="960" height="720" loading="lazy" class="devices-banner-img" />
+          <div>
+            <h3>📡 Live Device &amp; Notification API Status</h3>
+            <p class="muted-text" style="margin-bottom: 12px;">
+              Real-time capability check for this browser. Smartwatches receive alerts only through smartphone companion notification forwarding—browsers cannot read direct watch Bluetooth battery/pairing without a native app.
+            </p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-warning btn-sm" onclick="window.app.armMobileAlarm()">🔔 Arm Mobile Audio &amp; Alerts</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.app.toggleWakeLock()">☀️ Toggle Screen Wake Lock</button>
+            </div>
+          </div>
+        </div>
+        <div id="device-capabilities-matrix" class="caps-grid" style="margin-top: 14px;"></div>
       </div>
 
       <!-- Register Companion Watch or Caregiver Phone -->
